@@ -451,8 +451,8 @@ const NoDataState: React.FC<NoDataStateProps> = ({ message, statusCode }) => {
         {/* Footer note */}
         <p className="mt-10 text-[11px] text-gray-400 dark:text-gray-600">
           Need help? Visit the{" "}
-          <a href="/marketplace" className="font-medium text-blue-500 hover:underline">
-            AI Marketplace
+          <a href="/investment-amount" className="font-medium text-blue-500 hover:underline">
+           QUZO AI Marketplace
           </a>{" "}
           to explore agents.
         </p>
