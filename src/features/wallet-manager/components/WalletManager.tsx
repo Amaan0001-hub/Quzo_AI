@@ -130,14 +130,14 @@ function formatMoney(value: unknown): string {
       return new Intl.NumberFormat("en-US", {
         style: "currency",
         currency: "USD",
-        maximumFractionDigits: 2,
+        maximumFractionDigits: 3,
       }).format(num);
     }
   }
   return new Intl.NumberFormat("en-US", {
     style: "currency",
     currency: "USD",
-    maximumFractionDigits: 2,
+    maximumFractionDigits: 3,
   }).format(amountValue(value));
 }
 

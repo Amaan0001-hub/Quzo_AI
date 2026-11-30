@@ -1,14 +1,17 @@
 "use client";
 import React, { useEffect, useState } from "react";
+import { useRouter } from "next/navigation";
+import { ArrowLeft } from "lucide-react";
 import { useCommunityStore } from "@/store/community.store";
 
 const DownlineAffilates = () => {
+  const router = useRouter();
   const { leftRightData, loading, error, fetchLeftRightData } = useCommunityStore();
 
   const [selectedLevel, setSelectedLevel] = useState("");
   const [searchTerm, setSearchTerm] = useState("");
   const [currentPage, setCurrentPage] = useState(1);
-  const itemsPerPage = 10;
+  const itemsPerPage = 25;
 
   // ---------------- FETCH DATA (shared by mount + submit + reset) ----------------
   const fetchDownlineData = (lvl: string) => {
@@ -88,18 +91,43 @@ const DownlineAffilates = () => {
 
   return (
     <>
-      <div className="px-8">
-        <div className="mt-2mb-5 card border border-gray-200 bg-white dark:bg-gray-900 dark:border-gray-700">
-          <div className="p-3 sm:p-3">
+      {/* Page wrapper — light: soft blue-tinted bg, dark: near-black */}
+      <div className="min-h-screen bg-[#F5F4FF] dark:bg-gray-950 transition-colors duration-300">
+        <div className="mx-auto px-4 sm:px-6 lg:px-8 py-8">
+
+          {/* Back */}
+          <button
+            onClick={() => router.back()}
+            className="inline-flex items-center gap-2 px-4 py-2 mb-8 text-sm font-medium text-[#534AB7] dark:text-blue-300 bg-white dark:bg-gray-900 border border-[#E0DEFC] dark:border-gray-800 rounded-lg hover:bg-[#EEEDFE] dark:hover:bg-gray-800 transition-colors"
+          >
+            <ArrowLeft className="w-4 h-4" />
+            Back
+          </button>
+
+          {/* Header */}
+          <div className="mb-6">
+            <h1 className="text-2xl font-semibold text-[#1a1a2e] dark:text-white">
+              Downline Affiliates
+            </h1>
+            <div className="flex items-center gap-3 mt-2">
+              <span className="h-px w-10 bg-[#534AB7] dark:bg-blue-400" />
+              <p className="text-sm text-[#5F5E5A] dark:text-gray-400">
+                View and manage your team members
+              </p>
+            </div>
+          </div>
+
+          {/* Card */}
+          <div className="bg-white dark:bg-gray-900 border border-[#E0DEFC] dark:border-gray-800 rounded-2xl p-5">
             {/* Filters Container */}
-            <div className="flex items-end justify-between gap-4 mb-5 flex-wrap">
+            <div className="flex items-end justify-between gap-4 mb-6 flex-wrap">
               {/* Left Side */}
               <div className="flex items-end gap-4 flex-wrap">
                 {/* Level */}
                 <div className="flex flex-col gap-1">
-                  <label className="text-xs font-semibold text-gray-500">Select Level</label>
+                  <label className="text-xs font-medium text-[#2C2C2A] dark:text-gray-300">Select Level</label>
                   <select
-                    className="px-3 py-2 border rounded-lg text-sm bg-white dark:bg-gray-800"
+                    className="px-3 py-2 border border-[#E0DEFC] dark:border-gray-700 rounded-lg text-sm bg-white dark:bg-gray-800 text-[#1a1a2e] dark:text-white focus:border-[#534AB7] focus:ring-2 focus:ring-[#534AB7]/20 outline-none transition-all"
                     value={selectedLevel}
                     onChange={(e) => handleLevelChange(e.target.value)}
                   >
@@ -115,7 +143,7 @@ const DownlineAffilates = () => {
                 {/* Reset */}
                 <button
                   onClick={handleReset}
-                  className="px-4 py-2 bg-gray-200 text-gray-700 rounded-lg text-sm hover:bg-gray-300 transition dark:bg-gray-700 dark:text-gray-200 dark:hover:bg-gray-600"
+                  className="px-4 py-2 bg-[#EEEDFE] text-[#534AB7] dark:bg-blue-900/30 dark:text-blue-300 rounded-lg text-sm hover:bg-[#E0DEFC] dark:hover:bg-blue-900/50 transition-all"
                 >
                   Reset
                 </button>
@@ -123,48 +151,47 @@ const DownlineAffilates = () => {
 
               {/* Right Side - Search */}
               <div className="flex flex-col gap-1">
-                <label className="text-xs font-semibold text-gray-500">Search</label>
+                <label className="text-xs font-medium text-[#2C2C2A] dark:text-gray-300">Search</label>
                 <input
                   type="text"
                   placeholder="Search by Name, Login ID"
-                  className="px-3 py-2 border rounded-lg text-sm bg-white dark:bg-gray-800"
+                  className="px-3 py-2 border border-[#E0DEFC] dark:border-gray-700 rounded-lg text-sm bg-white dark:bg-gray-800 text-[#1a1a2e] dark:text-white placeholder-[#5F5E5A] focus:border-[#534AB7] focus:ring-2 focus:ring-[#534AB7]/20 outline-none transition-all"
                   value={searchTerm}
                   onChange={(e) => setSearchTerm(e.target.value)}
                 />
               </div>
             </div>
+
             {error && (
               <p
                 role="alert"
-                className="mb-4 rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700 dark:bg-red-900/20 dark:text-red-300"
+                className="mb-4 rounded-lg bg-orange-50 dark:bg-orange-950/30 border border-orange-200 dark:border-orange-900 px-3 py-2 text-sm text-orange-700 dark:text-orange-300"
               >
                 {error}
               </p>
             )}
+
             {/* TABLE */}
-            <div className="overflow-x-auto rounded-lg border border-gray-200 dark:border-gray-700 shadow-sm">
+            <div className="overflow-x-auto rounded-xl border border-[#E0DEFC] dark:border-gray-700">
               <table className="min-w-full">
-                <thead className="bg-gray-50 dark:bg-gray-800/50">
+                <thead className="bg-[#F5F4FF] dark:bg-gray-800">
                   <tr>
-                    <th className="px-4 py-3 text-xs font-medium tracking-wider text-left text-gray-600 uppercase whitespace-nowrap dark:text-gray-300 rounded-tl-lg">S. No.</th>
-
-                    <th className="px-4 py-3 text-xs font-medium tracking-wider text-left text-gray-600 uppercase whitespace-nowrap dark:text-gray-300">Login ID</th>
-                    
-                    <th className="px-4 py-3 text-xs font-medium tracking-wider text-left text-gray-600 uppercase whitespace-nowrap dark:text-gray-300 rounded-tr-lg">Country Flag</th>
-                    <th className="px-4 py-3 text-xs font-medium tracking-wider text-left text-gray-600 uppercase whitespace-nowrap dark:text-gray-300">Name</th>
-                    <th className="px-4 py-3 text-xs font-medium tracking-wider text-left text-gray-600 uppercase whitespace-nowrap dark:text-gray-300">Reg Date</th>
-                    <th className="px-4 py-3 text-xs font-medium tracking-wider text-left text-gray-600 uppercase whitespace-nowrap dark:text-gray-300">Topup Date</th>
-                    <th className="px-4 py-3 text-xs font-medium tracking-wider text-left text-gray-600 uppercase whitespace-nowrap dark:text-gray-300">License Amount</th>
-                    <th className="px-4 py-3 text-xs font-medium tracking-wider text-left text-gray-600 uppercase whitespace-nowrap dark:text-gray-300">Team Business</th>
-
-                                        <th className="px-4 py-3 text-xs font-medium tracking-wider text-left text-gray-600 uppercase whitespace-nowrap dark:text-gray-300">Status</th>
+                    <th className="px-4 py-3 text-xs font-semibold tracking-wider text-left text-[#2C2C2A] dark:text-gray-300 uppercase whitespace-nowrap rounded-tl-lg">S. No.</th>
+                    <th className="px-4 py-3 text-xs font-semibold tracking-wider text-left text-[#2C2C2A] dark:text-gray-300 uppercase whitespace-nowrap">Login ID</th>
+                    <th className="px-4 py-3 text-xs font-semibold tracking-wider text-left text-[#2C2C2A] dark:text-gray-300 uppercase whitespace-nowrap">Country Flag</th>
+                    <th className="px-4 py-3 text-xs font-semibold tracking-wider text-left text-[#2C2C2A] dark:text-gray-300 uppercase whitespace-nowrap">Name</th>
+                    <th className="px-4 py-3 text-xs font-semibold tracking-wider text-left text-[#2C2C2A] dark:text-gray-300 uppercase whitespace-nowrap">Reg Date</th>
+                    <th className="px-4 py-3 text-xs font-semibold tracking-wider text-left text-[#2C2C2A] dark:text-gray-300 uppercase whitespace-nowrap">Topup Date</th>
+                    <th className="px-4 py-3 text-xs font-semibold tracking-wider text-left text-[#2C2C2A] dark:text-gray-300 uppercase whitespace-nowrap">License Amount</th>
+                    <th className="px-4 py-3 text-xs font-semibold tracking-wider text-left text-[#2C2C2A] dark:text-gray-300 uppercase whitespace-nowrap">Team Business</th>
+                    <th className="px-4 py-3 text-xs font-semibold tracking-wider text-left text-[#2C2C2A] dark:text-gray-300 uppercase whitespace-nowrap rounded-tr-lg">Status</th>
                   </tr>
                 </thead>
 
-                <tbody className="bg-white divide-y divide-gray-200 dark:bg-gray-800/50 dark:divide-gray-700">
+                <tbody className="bg-white dark:bg-gray-900 divide-y divide-[#E0DEFC] dark:divide-gray-700">
                   {loading && (
                     <tr>
-                      <td colSpan={10} className="text-center p-4 text-gray-600 dark:text-gray-400">
+                      <td colSpan={10} className="text-center p-8 text-[#5F5E5A] dark:text-gray-400">
                         Loading...
                       </td>
                     </tr>
@@ -172,7 +199,7 @@ const DownlineAffilates = () => {
 
                   {!loading && filteredData.length === 0 && (
                     <tr>
-                      <td colSpan={10} className="text-center p-4 text-gray-600 dark:text-gray-400">
+                      <td colSpan={10} className="text-center p-8 text-[#5F5E5A] dark:text-gray-400">
                         No Data Found
                       </td>
                     </tr>
@@ -181,15 +208,13 @@ const DownlineAffilates = () => {
                   {displayData.map((node, index) => (
                     <tr
                       key={index}
-                      className="transition-colors hover:bg-gray-50 dark:hover:bg-gray-700/50"
+                      className="transition-colors hover:bg-[#F5F4FF] dark:hover:bg-gray-800"
                     >
-                      <td className="px-4 py-3 text-sm text-gray-900 whitespace-nowrap dark:text-gray-100">
+                      <td className="px-4 py-3 text-sm text-[#1a1a2e] dark:text-gray-100 whitespace-nowrap">
                         {(currentPage - 1) * itemsPerPage + index + 1}
                       </td>
 
-                     
-
-                      <td className="px-4 py-3 text-sm text-gray-900 whitespace-nowrap dark:text-gray-100">
+                      <td className="px-4 py-3 text-sm text-[#1a1a2e] dark:text-gray-100 whitespace-nowrap">
                         {node.Loginid || "-"}
                       </td>
                       <td className="px-4 py-3 text-sm whitespace-nowrap dark:text-gray-100">
@@ -200,41 +225,38 @@ const DownlineAffilates = () => {
                               alt={node.Country_Name}
                               className="w-6 h-4 object-cover rounded"
                             />
-                            <span className="text-xs">{node.Country_Name || "-"}</span>
+                            <span className="text-xs text-[#1a1a2e] dark:text-gray-300">{node.Country_Name || "-"}</span>
                           </div>
                         ) : (
                           "-"
                         )}
                       </td>
 
-                      <td className="px-4 py-3 text-sm text-gray-900 whitespace-nowrap dark:text-gray-100">
+                      <td className="px-4 py-3 text-sm text-[#1a1a2e] dark:text-gray-100 whitespace-nowrap">
                         {node.Name || "-"}
                       </td>
 
-                      <td className="px-4 py-3 text-sm text-gray-900 whitespace-nowrap dark:text-gray-100">
+                      <td className="px-4 py-3 text-sm text-[#1a1a2e] dark:text-gray-100 whitespace-nowrap">
                         {node.RegDate || "-"}
                       </td>
 
-                      <td className="px-4 py-3 text-sm text-gray-900 whitespace-nowrap dark:text-gray-100">
+                      <td className="px-4 py-3 text-sm text-[#1a1a2e] dark:text-gray-100 whitespace-nowrap">
                         {node.TopupDate || "-"}
                       </td>
 
-                      <td className="px-4 py-3 text-sm text-gray-900 whitespace-nowrap dark:text-gray-100">
+                      <td className="px-4 py-3 text-sm text-[#1a1a2e] dark:text-gray-100 whitespace-nowrap">
                         {(node.Package ?? 0) > 0 ? `$${node.Package}` : "$0"}
                       </td>
 
-                      <td className="px-4 py-3 text-sm text-gray-900 whitespace-nowrap dark:text-gray-100">
+                      <td className="px-4 py-3 text-sm text-[#1a1a2e] dark:text-gray-100 whitespace-nowrap">
                         {(node.TeamBusiness ?? 0) > 0 ? `$${node.TeamBusiness}` : "$0"}
                       </td>
 
-
-                      
-                      
                       <td className="px-4 py-3 text-sm whitespace-nowrap dark:text-gray-100">
                         <span
-                          className={`inline-flex items-center gap-1.5 px-3 py-1 text-xs font-bold rounded-full border ${
+                          className={`inline-flex items-center gap-1.5 px-3 py-1 text-xs font-semibold rounded-full border ${
                             node.Topup === "Activated"
-                              ? "text-emerald-700 dark:text-emerald-300 bg-emerald-100 dark:bg-emerald-900/40 border-emerald-200 dark:border-emerald-700/50"
+                              ? "text-green-700 dark:text-green-300 bg-green-100 dark:bg-green-900/40 border-green-200 dark:border-green-700/50"
                               : "text-red-700 dark:text-red-300 bg-red-100 dark:bg-red-900/40 border-red-200 dark:border-red-700/50"
                           }`}
                         >
@@ -254,23 +276,24 @@ const DownlineAffilates = () => {
                 <button
                   disabled={currentPage === 1}
                   onClick={() => setCurrentPage((prev) => prev - 1)}
-                  className="px-3 py-1 text-sm border border-gray-300 dark:border-gray-600 rounded-md bg-gray-100 dark:bg-gray-800 text-black dark:text-gray-100 disabled:opacity-50"
+                  className="px-4 py-2 text-sm border border-[#E0DEFC] dark:border-gray-700 rounded-lg bg-white dark:bg-gray-800 text-[#1a1a2e] dark:text-gray-100 disabled:opacity-50 hover:border-[#534AB7] dark:hover:border-blue-500 transition-all"
                 >
                   Previous
                 </button>
 
                 {getVisiblePages().map((page, index) =>
                   page === "..." ? (
-                    <span key={`ellipsis-${index}`} className="px-2 text-gray-500 dark:text-gray-400">
+                    <span key={`ellipsis-${index}`} className="px-2 text-[#5F5E5A] dark:text-gray-400">
                       ...
                     </span>
                   ) : (
                     <button
                       key={`page-${page}-${index}`}
                       onClick={() => typeof page === "number" && setCurrentPage(page)}
-                      className={`px-3 py-1 text-sm rounded-md border transition ${typeof page === "number" && currentPage === page
-                        ? "bg-blue-600 text-white border-blue-600 dark:bg-blue-500 dark:border-blue-500"
-                        : "bg-white text-gray-700 border-gray-300 hover:bg-blue-50 dark:bg-gray-800 dark:text-gray-300 dark:border-gray-600 dark:hover:bg-gray-700"
+                      className={`px-4 py-2 text-sm rounded-lg border transition-all ${
+                        typeof page === "number" && currentPage === page
+                          ? "bg-[#534AB7] text-white border-[#534AB7] dark:bg-blue-600 dark:border-blue-600"
+                          : "bg-white text-[#1a1a2e] border-[#E0DEFC] hover:bg-[#F5F4FF] dark:bg-gray-800 dark:text-gray-300 dark:border-gray-700 dark:hover:bg-gray-700"
                         }`}
                     >
                       {page}
@@ -282,7 +305,7 @@ const DownlineAffilates = () => {
                 <button
                   disabled={currentPage === totalPages}
                   onClick={() => setCurrentPage((prev) => prev + 1)}
-                  className="px-3 py-1 text-sm border border-gray-300 dark:border-gray-600 rounded-md bg-gray-100 dark:bg-gray-800 text-black dark:text-gray-100 disabled:opacity-50"
+                  className="px-4 py-2 text-sm border border-[#E0DEFC] dark:border-gray-700 rounded-lg bg-white dark:bg-gray-800 text-[#1a1a2e] dark:text-gray-100 disabled:opacity-50 hover:border-[#534AB7] dark:hover:border-blue-500 transition-all"
                 >
                   Next
                 </button>
@@ -291,7 +314,6 @@ const DownlineAffilates = () => {
           </div>
         </div>
       </div>
-
     </>
   );
 };

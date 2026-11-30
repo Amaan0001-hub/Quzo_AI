@@ -1866,8 +1866,8 @@ const MyAgentPage: React.FC = () => {
                 </div>
               </div>
               <div className="mb-2">
-                <h3 className="text-sm font-medium text-green-700 dark:text-green-400 whitespace-nowrap">Yield Income</h3>
-                <div className="mt-1 text-2xl font-bold text-green-900 dark:text-green-300">${analyticsData?.data?.[0]?.TodayYieldIncome?.toFixed(2) || "0.00"}</div>
+                <h3 className="text-sm font-medium text-green-700 dark:text-green-400 whitespace-nowrap">Today Revenue</h3>
+                <div className="mt-1 text-2xl font-bold text-green-900 dark:text-green-300">${analyticsData?.data?.[0]?.TodayYieldIncome?.toFixed(3) || "0.000"}</div>
               </div>
             </div>
 
@@ -2189,10 +2189,10 @@ const MyAgentPage: React.FC = () => {
             <div className="vv-card bg-white/[0.92] dark:bg-gray-800/90 rounded-[16px] border border-[#0B1437]/[0.08] dark:border-gray-700 backdrop-blur-[12px] p-6">
               <div className="grid grid-cols-2 gap-4 mb-5 lg:grid-cols-4">
                 {[
-                  { label: "Total Revenue Share", val: `$${revenueStats.totalRevenueShare.toFixed(2)}`, cls: 'text-[#F5A623]', size: 'text-[35px]' },
-                  { label: 'This Week', val: `$${revenueStats.thisWeek.toFixed(2)}`, cls: 'text-[#0B1437] dark:text-white', size: 'text-[35px]' },
-                  { label: 'This Month', val: `$${revenueStats.thisMonth.toFixed(2)}`, cls: 'text-[#0B1437] dark:text-white', size: 'text-[35px]' },
-                  { label: 'Lifetime Reward', val: `$${revenueStats.TotalYieldLimit.toFixed(2)}`, cls: 'text-[#0B1437] dark:text-white', sub: 'Total earned since deploy', size: 'text-[35px]' },
+                  { label: "Total Revenue Share", val: `$${revenueStats.totalRevenueShare.toFixed(3)}`, cls: 'text-[#F5A623]', size: 'text-[35px]' },
+                  { label: 'This Week', val: `$${revenueStats.thisWeek.toFixed(3)}`, cls: 'text-[#0B1437] dark:text-white', size: 'text-[35px]' },
+                  { label: 'This Month', val: `$${revenueStats.thisMonth.toFixed(3)}`, cls: 'text-[#0B1437] dark:text-white', size: 'text-[35px]' },
+                  { label: 'Lifetime Reward', val: `$${revenueStats.TotalYieldLimit.toFixed(3)}`, cls: 'text-[#0B1437] dark:text-white', sub: 'Total earned since deploy', size: 'text-[35px]' },
                 ].map((r, i) => (
                   <div key={i} className="p-5 bg-white dark:bg-gray-800/50 rounded-xl border border-[#0B1437]/[0.08] dark:border-gray-700">
                     <div className="text-[11px] uppercase tracking-[0.06em] text-[#8A93B2] dark:text-gray-500 font-semibold mb-2">{r.label}</div>

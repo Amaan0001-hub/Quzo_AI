@@ -275,6 +275,16 @@ export default function LeaseModal({
 
   const [routeMap] = useState<Record<string, string>>({});
 
+
+  useEffect(() => {
+    if (typeof window !== "undefined") {
+      const authLogin = localStorage.getItem("authLogin");
+      if (authLogin) {
+        setUsernameInput(authLogin);
+      }
+    }
+  }, []);
+
   /* ── Wallet fetch ── */
   useEffect(() => {
     (async () => {

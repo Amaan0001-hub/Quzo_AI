@@ -367,7 +367,7 @@ export default function AIBUSINESSHUB() {
     investment: activeTradingPackage || 0,
     totalIncomeCap: totalTradingPackage || 0,
     remainingCap: remaningPackage || 0,
-    capUsedPercent: totalTradingPackage > 0 ? Number(((activeTradingPackage / totalTradingPackage) * 100).toFixed(3)) : 0,
+    capUsedPercent: totalTradingPackage > 0 ? Number(((totalEarning / totalTradingPackage) * 100).toFixed(2)) : 0,
   };
 
   // QUZO price
@@ -396,7 +396,7 @@ export default function AIBUSINESSHUB() {
 
   const kpis = [
     { label: "Direct Activation Rewards", value: DirectActivationRewards, prefix: "$", dec: 2, tone: "blue", icon: "chart", series: [10, 12, 14, 16, 18, 20, 22] },
-    { label: "Agent Access Rewards", value: AgentAccessRewards, prefix: "$", dec: 2, tone: "green", icon: "arrowUp", series: [12, 15, 18, 22, 25, 28, 30] },
+    { label: "Agent Access Rewards", value: AgentAccessRewards, prefix: "$", dec: 3, tone: "green", icon: "arrowUp", series: [12, 15, 18, 22, 25, 28, 30] },
     { label: "Booster Profit Protocol", value: BoosterProfitProtocol, prefix: "$", dec: 2, tone: "violet", icon: "award", series: [8, 10, 12, 15, 18, 20, 25] },
     { label: "Referral Royalty Rewards", value: ReferralRoyaltyRewards, prefix: "$", dec: 2, tone: "amber", icon: "rocket", series: [15, 18, 22, 25, 28, 32, 35] },
     { label: "Fleet Leadership Rewards", value: AgenticFleetLeadershipRewards, prefix: "$", dec: 2, tone: "violet", icon: "group", series: [10, 12, 14, 16, 18, 20, 22] },
@@ -484,11 +484,16 @@ export default function AIBUSINESSHUB() {
         <section aria-labelledby="trading-package-heading">
           <div className="grid gap-4 xl:grid-cols-2">
             <article className="flex flex-col items-center gap-4 rounded-2xl border border-gray-200 dark:border-[#1E293B] bg-white dark:bg-[#0B1021] p-4 sm:p-5 shadow-sm">
-              <div className="flex items-center gap-2 text-sm font-medium text-gray-700 dark:text-gray-300">
-                <span className="grid h-8 w-8 place-items-center rounded-lg bg-[#12a594]/10 text-[#12a594]">
-                  <Boxes className="h-4 w-4" aria-hidden />
-                </span>
-                {packageInfo.multiplier}
+              <div className="flex items-center justify-between w-full text-sm font-medium text-gray-700 dark:text-gray-300">
+                <div className="flex items-center gap-2">
+                  <span className="grid h-8 w-8 place-items-center rounded-lg bg-[#12a594]/10 text-[#12a594]">
+                    <Boxes className="h-4 w-4" aria-hidden />
+                  </span>
+                  {packageInfo.multiplier}
+                </div>
+                <div className="flex items-center gap-2">
+                  <span className="text-lg font-bold text-[#12a594]">${totalEarning.toFixed(2)}</span>
+                </div>
               </div>
               <div className="relative grid h-36 w-36 place-items-center">
                 <svg viewBox="0 0 150 150" className="absolute inset-0 h-full w-full -rotate-90">
