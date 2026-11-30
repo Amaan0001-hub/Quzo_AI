@@ -173,18 +173,20 @@ export default function OrderHistory() {
     const headers = [
       "Sr",
       "Username",
-      "Email",
       "Name",
-      "Package",
+      "Image",
+      "License Amount",
       "Mobile",
       "License Amount",
       "License Date",
       "Topuped By",
       "Referral",
       "Position",
-      "Duration (Months)",
-      "Total Return",
-      "Weekly Return",
+      "Total Credit",
+      "Consumed Credit",
+      "Balance Credit",
+      "Payment Mode",
+      "Remark",
     ];
 
     const rows = orders.map((o, i) => [
@@ -192,6 +194,7 @@ export default function OrderHistory() {
       o.Loginid,
       o.Email,
       o.Name,
+      o.agentImage,
       o.PackageName,
       o.Mobile,
       o.LicenseAmount,
@@ -199,9 +202,12 @@ export default function OrderHistory() {
       o.TopupedBy,
       o.Referralid,
       o.Position,
-      o.DurationOnMonth,
-      o.TotalReturn,
-      o.WeeklyReturn,
+      o.totalCredit,
+      o.consumedCredit,
+      o.balanceCredit,
+      o.CreatedDate,
+      o.Paymentmode,
+      o.Remark,
     ]);
 
     const csv = [headers, ...rows]
@@ -425,22 +431,17 @@ export default function OrderHistory() {
                     <tr className="border-b border-gray-200 bg-gray-50 text-[10px] font-bold uppercase tracking-wider text-gray-600 dark:border-gray-700 dark:bg-[#191c23] dark:text-gray-300">
                       <th className="w-16 border-r border-gray-200 px-3 py-3 text-center dark:border-gray-700">#</th>
                       <th className="border-r border-gray-200 px-3 py-3 dark:border-gray-700">Username</th>
-                      <th className="border-r border-gray-200 px-3 py-3 dark:border-gray-700">Email</th>
                       <th className="border-r border-gray-200 px-3 py-3 dark:border-gray-700">Name</th>
-                      <th className="border-r border-gray-200 px-3 py-3 dark:border-gray-700">Package</th>
-                      <th className="border-r border-gray-200 px-3 py-3 dark:border-gray-700">Topuped By</th>
-                      <th className="border-r border-gray-200 px-3 py-3 text-center dark:border-gray-700">Price ($)</th>
                       <th className="border-r border-gray-200 px-3 py-3 text-center dark:border-gray-700">
-                        Duration (Months)
+                        Image
                       </th>
-                      <th className="border-r border-gray-200 px-3 py-3 text-center dark:border-gray-700">
-                        Weekly APR ($)
-                      </th>
-                      <th className="border-r border-gray-200 px-3 py-3 text-center dark:border-gray-700">
-                        Total Return
-                      </th>
-                      <th className="border-r border-gray-200 px-3 py-3 text-center dark:border-gray-700">Credit ($)</th>
-                      <th className="px-3 py-3">Order Date</th>
+                      <th className="border-r border-gray-200 px-3 py-3 dark:border-gray-700">License Amount</th>
+                      <th className="border-r border-gray-200 px-3 py-3 dark:border-gray-700">Acquired License Date</th>
+                      <th className="border-r border-gray-200 px-3 py-3 text-center dark:border-gray-700">Total Credit ($)</th>
+                      <th className="border-r border-gray-200 px-3 py-3 text-center dark:border-gray-700">Consumed Credit ($)</th>
+                      <th className="border-r border-gray-200 px-3 py-3 text-center dark:border-gray-700">Balance Credit ($)</th>
+                      <th className="border-r border-gray-200 px-3 py-3 dark:border-gray-700">Payment Mode</th>
+                      <th className="px-3 py-3">Remark</th>
                     </tr>
                   </thead>
                   <tbody className="text-xs text-gray-700 dark:text-gray-300">
@@ -455,34 +456,41 @@ export default function OrderHistory() {
                         <td className="whitespace-nowrap border-r border-gray-100 px-3 py-4 dark:border-gray-700">
                           {item.Loginid}
                         </td>
-                        <td className="whitespace-nowrap border-r border-gray-100 px-3 py-4 dark:border-gray-700">
-                          {item.Email || "—"}
-                        </td>
                         <td className="whitespace-nowrap border-r border-gray-100 px-3 py-4 font-medium text-gray-800 dark:border-gray-700 dark:text-gray-100">
                           {item.Name || "—"}
                         </td>
-                        <td className="whitespace-nowrap border-r border-gray-100 px-3 py-4 dark:border-gray-700">
-                          {item.PackageName || "—"}
-                        </td>
-                        <td className="whitespace-nowrap border-r border-gray-100 px-3 py-4 dark:border-gray-700">
-                          {item.TopupedBy || "—"}
-                        </td>
-                        <td className="border-r border-gray-100 px-3 py-4 text-center font-bold text-gray-800 dark:border-gray-700 dark:text-gray-100">
-                          ${item.LicenseAmount}
-                        </td>
                         <td className="border-r border-gray-100 px-3 py-4 text-center dark:border-gray-700">
-                          {item.DurationOnMonth}
+                          {item.agentImage ? (
+                            <img
+                              src={item.agentImage}
+                              alt="Agent"
+                              className="mx-auto h-10 w-10 rounded-full object-cover"
+                            />
+                          ) : (
+                            <span className="text-gray-400">—</span>
+                          )}
                         </td>
-                        <td className="border-r border-gray-100 px-3 py-4 text-center dark:border-gray-700">
-                          ${item.WeeklyReturn}
+                        <td className="whitespace-nowrap border-r border-gray-100 px-3 py-4 dark:border-gray-700">
+                          ${item.LicenseAmount || "$0.00"}
                         </td>
-                        <td className="border-r border-gray-100 px-3 py-4 text-center font-medium text-blue-700 dark:border-gray-700 dark:text-blue-300">
-                          ${item.TotalReturn}
+                        <td className="whitespace-nowrap border-r border-gray-100 px-3 py-4 dark:border-gray-700">
+                          {item.CreatedDate || "—"}
+                        </td>
+                        <td className="border-r border-gray-100 px-3 py-4 text-center font-bold text-purple-700 dark:border-gray-700 dark:text-purple-400">
+                          ${item.totalCredit}
+                        </td>
+                        <td className="border-r border-gray-100 px-3 py-4 text-center font-bold text-orange-700 dark:border-gray-700 dark:text-orange-400">
+                          ${item.consumedCredit}
                         </td>
                         <td className="border-r border-gray-100 px-3 py-4 text-center font-bold text-green-700 dark:border-gray-700 dark:text-green-400">
-                          ${item.WeeklyReturn}
+                          ${item.balanceCredit}
                         </td>
-                        <td className="whitespace-nowrap px-3 py-4">{item.LicenseDate}</td>
+                        <td className="whitespace-nowrap border-r border-gray-100 px-3 py-4 font-medium text-gray-800 dark:border-gray-700 dark:text-gray-100">
+                          {item.Paymentmode || "—"}
+                        </td>
+                        <td className="whitespace-nowrap px-3 py-4 text-gray-600 dark:text-gray-400">
+                          {item.Remark || "—"}
+                        </td>
                       </tr>
                     ))}
                   </tbody>

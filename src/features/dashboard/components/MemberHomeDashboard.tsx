@@ -621,10 +621,10 @@ function LicenseCredits({ walletData }: { walletData: WalletData }) {
   const licenseValue = Number(walletData.AIAgentLicense ?? 0);
   const creditsPurchased = Number(walletData.PurchaseCredit ?? 0);
   const creditsUtilized = Number(walletData.DeployedCredit ?? 0);
-  const RevenueGenerated = Number(walletData.RevenueGenerated ?? 0);
+  const RevenueGenerated = String(walletData.RevenueGenerated ?? 0);
   const vendorRevenue = Number(walletData.TeamBusiness ?? 0);
 
-  const steps: [string, string, number | null, boolean, number, LucideIcon][] = [
+  const steps: [string, string, number | string | null, boolean, number, LucideIcon][] = [
     ["AI License Value", "Your agent license", licenseValue, true, 0, BadgeCheck],
     ["Total Credits Purchased", "AI compute credits", creditsPurchased, false, 0, Coins],
     ["Total Credits Utilized", "Consumed or deployed", creditsUtilized, false, 0, Cpu],
@@ -633,7 +633,7 @@ function LicenseCredits({ walletData }: { walletData: WalletData }) {
       "Revenue, not net profit",
       RevenueGenerated,
       true,
-      2,
+      4,
       TrendingUp,
     ],
   ];
@@ -676,8 +676,10 @@ function LicenseCredits({ walletData }: { walletData: WalletData }) {
               <p className="my-0.5 flex min-h-[1.75rem] items-center break-all text-lg font-bold leading-tight sm:text-xl lg:text-2xl">
                 {value === null ? (
                   <span className="text-sm font-semibold text-slate-400">{PENDING}</span>
+                ) : label === "Total Revenue Generated" ? (
+                  <span>${value}</span>
                 ) : (
-                  <Counter value={value} prefix={isMoney ? "$" : ""} decimals={decimals} />
+                  <Counter value={Number(value)} prefix={isMoney ? "$" : ""} decimals={decimals} />
                 )}
               </p>
               <p className="truncate text-[10px] text-slate-500">{sub}</p>
@@ -722,9 +724,9 @@ function LicenseCredits({ walletData }: { walletData: WalletData }) {
 function RevenueProfit({ walletData }: { walletData: WalletData }) {
   const serviceRevenue = Number(walletData.Aiservicerevenue ?? 0);
   const vendorRevenue = Number(walletData.VendorRevenue ?? 0);
-  const total = Number(walletData.RevenueGenerated ?? 0);
-  const netProfit = Number(walletData.NetProfit ?? 0);
-  const pendingPayout = Number(walletData.PendingPayout ?? 0);
+  const total = String(walletData.RevenueGenerated ?? 0);
+  const netProfit = String(walletData.NetProfit ?? 0);
+  const pendingPayout = String(walletData.PendingPayout ?? 0);
 
   return (
     <div className="rounded-3xl border border-slate-100 bg-white p-5 shadow-sm dark:border-[#153747] dark:bg-[#07242e] sm:p-6">
@@ -734,7 +736,7 @@ function RevenueProfit({ walletData }: { walletData: WalletData }) {
       <div className="mt-4 grid grid-cols-1 gap-6 md:grid-cols-2">
         <div>
           <p className="text-4xl font-extrabold text-emerald-600 dark:text-emerald-400 sm:text-5xl">
-            <Counter value={total} prefix="$" decimals={2} />
+            ${total}
           </p>
           <p className="mt-1 text-sm text-slate-500">Total Revenue Generated</p>
           <div
@@ -744,14 +746,14 @@ function RevenueProfit({ walletData }: { walletData: WalletData }) {
             <span
               className="h-full bg-[#3b82f6] transition-all duration-1000"
               style={{
-                width: `${total > 0 ? Math.round((serviceRevenue / total) * 100) : 0
+                width: `${Number(total) > 0 ? Math.round((serviceRevenue / Number(total)) * 100) : 0
                   }%`,
               }}
             />
             <span
               className="h-full bg-[#6366f1] transition-all duration-1000"
               style={{
-                width: `${total > 0 ? Math.round((vendorRevenue / total) * 100) : 0
+                width: `${Number(total) > 0 ? Math.round((vendorRevenue / Number(total)) * 100) : 0
                   }%`,
               }}
             />
@@ -763,7 +765,7 @@ function RevenueProfit({ walletData }: { walletData: WalletData }) {
                 AI Service Revenue
               </span>
               <span className="font-bold text-slate-900 dark:text-white">
-                ${formatMoney(serviceRevenue)}
+                ${(serviceRevenue)}
               </span>
             </li>
             <li className="flex items-center justify-between gap-3 text-sm">
@@ -772,7 +774,7 @@ function RevenueProfit({ walletData }: { walletData: WalletData }) {
                 Vendor Deployment Revenue
               </span>
               <span className="font-bold text-slate-900 dark:text-white">
-                ${formatMoney(vendorRevenue)}
+                ${(vendorRevenue)}
               </span>
 
             </li>
@@ -783,13 +785,13 @@ function RevenueProfit({ walletData }: { walletData: WalletData }) {
             <span className="text-sm font-medium text-slate-700 dark:text-slate-300">
               Net Profit
             </span>
-            <span className="text-xl font-bold text-slate-900 dark:text-white">${formatMoney(netProfit)}</span>
+            <span className="text-xl font-bold text-slate-900 dark:text-white">${(netProfit)}</span>
           </div>
           <div className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-slate-100 bg-slate-50 p-5 dark:border-slate-800 dark:bg-[#051c25]">
             <span className="text-sm font-medium text-slate-700 dark:text-slate-300">
               Pending Payout
             </span>
-            <span className="text-xl font-bold text-slate-900 dark:text-white">${formatMoney(pendingPayout)}</span>
+            <span className="text-xl font-bold text-slate-900 dark:text-white">${(pendingPayout)}</span>
           </div>
         </div>
       </div>
@@ -1405,7 +1407,7 @@ export function MemberHomeDashboard() {
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 md:grid-cols-4">
               {(
                 [
-                  ["Yield Wallet", `$${formatMoney(yieldWallet)}`, Wallet],
+                  ["Yield Wallet", `$${(yieldWallet)}`, Wallet],
                   ["Performance Wallet", `$${formatMoney(incomeWallet)}`, Gauge],
                   ["Deposit Wallet", `$${formatMoney(depositWallet)}`, ArrowDownToLine],
                   ["Total Team", `${totalTeam}`, Users],

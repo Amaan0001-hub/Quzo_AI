@@ -47,6 +47,13 @@ export interface OrderHistoryItem {
   DurationOnMonth: number;
   TotalReturn: number;
   WeeklyReturn: number;
+  totalCredit: number;
+  consumedCredit: number;
+  balanceCredit: number;
+  CreatedDate: string;
+  Remark: string;
+  Paymentmode: string;
+  agentImage: string;
 }
 export const getUserByAuthLogin = (
   authLogin: string,

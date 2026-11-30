@@ -411,6 +411,28 @@ function ThankYouContent() {
                 </div>
               </div>
 
+                 <div className={stepCard}>
+                <div>
+                  <h3
+                    style={{ fontSize: "13px" }}
+                    className="text-lg font-semibold text-slate-900 dark:text-white"
+                  >
+                    Deploy Your Agent
+                  </h3>
+                  <p
+                    style={{ fontSize: "12px" }}
+                    className="text-slate-600 dark:text-slate-400"
+                  >
+                    Now you can deploy your AI agent that you bought and start
+                    earning with it.
+                  </p>
+
+                  <Link href="/deploy-agents" className={stepLink}>
+                    Deploy Agent →
+                  </Link>
+                </div>
+              </div>
+
               <div className={stepCard}>
                 <div>
                   <h3
@@ -432,6 +454,8 @@ function ThankYouContent() {
                   </Link>
                 </div>
               </div>
+
+           
 
               <div className={stepCard}>
                 <div>
