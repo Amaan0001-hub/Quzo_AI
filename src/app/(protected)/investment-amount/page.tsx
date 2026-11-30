@@ -159,8 +159,8 @@ export default function InvestmentAmountPage() {
   };
 
   const handleCardClick = (agent: Agent) => {
-    // router.push(`/agent-detail?id=${agent.productId}`);
-    router.push("#");
+    router.push(`/agent-detail?id=${agent.id}`);
+
   };
 
   return (
@@ -513,11 +513,11 @@ export default function InvestmentAmountPage() {
                                 Acquire License
                               </button>
                               <button
-                                className="inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-full border border-cyan-600/40 dark:border-[#65e7ff]/40 bg-slate-50 dark:bg-white/[0.03] px-6 py-3 text-[12px] font-semibold text-slate-900 dark:text-white backdrop-blur-sm transition-all duration-300 hover:-translate-y-0.5 hover:border-cyan-600 hover:bg-cyan-50 dark:hover:border-[#65e7ff] dark:hover:bg-[#65e7ff]/10 cursor-not-allowed"
-                              // onClick={(e) => {
-                              //   e.stopPropagation();
-                              //   handleCardClick(agent);
-                              // }}
+                                className="inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-full border border-cyan-600/40 dark:border-[#65e7ff]/40 bg-slate-50 dark:bg-white/[0.03] px-6 py-3 text-[12px] font-semibold text-slate-900 dark:text-white backdrop-blur-sm transition-all duration-300 hover:-translate-y-0.5 hover:border-cyan-600 hover:bg-cyan-50 dark:hover:border-[#65e7ff] dark:hover:bg-[#65e7ff]/10"
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                handleCardClick(agent);
+                              }}
                               >
                                 <RiEyeLine className="mr-2" />
                                 View Details

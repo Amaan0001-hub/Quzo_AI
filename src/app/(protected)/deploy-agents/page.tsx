@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect, type JSX } from "react";
+import { useState, useEffect, useRef, type JSX } from "react";
 
 import {
   Clock,
@@ -158,6 +158,7 @@ export default function DeployAIWorkforce() {
   const [agentsData, setAgentsData] = useState<RawAgentRow[]>([]);
   const [partnersData, setPartnersData] = useState<Partner[]>([]);
   const [isLoading, setIsLoading] = useState<boolean>(true);
+  const navButtonsRef = useRef<HTMLDivElement>(null);
 
   const extractList = (payload: unknown): unknown[] => {
     if (Array.isArray(payload)) return payload;
@@ -340,6 +341,20 @@ export default function DeployAIWorkforce() {
     };
     void fetchDeployData();
   }, []);
+
+  // Scroll to navigation buttons when partner is selected
+  useEffect(() => {
+    if (step === 1 && selectedPartner && navButtonsRef.current) {
+      navButtonsRef.current.scrollIntoView({ behavior: "smooth", block: "center" });
+    }
+  }, [selectedPartner, step]);
+
+  // Scroll to top when step changes to 1 or 2
+  useEffect(() => {
+    if (step === 1 || step === 2) {
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+  }, [step]);
 
   return (
     <>
@@ -1110,7 +1125,7 @@ export default function DeployAIWorkforce() {
                 })()}
 
               {/* Navigation Buttons */}
-              <div className="flex flex-col-reverse items-stretch justify-between gap-3 mt-2 sm:mt-10 sm:flex-row sm:items-center ">
+              <div ref={navButtonsRef} className="flex flex-col-reverse items-stretch justify-between gap-3 mt-2 sm:mt-10 sm:flex-row sm:items-center ">
                 <button
                   onClick={handleBack}
                   disabled={step === 0}
