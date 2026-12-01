@@ -727,12 +727,12 @@ export default function LeaseModal({
                 <p className="min-w-0 flex-1 text-[11px] leading-snug text-slate-600 dark:text-slate-300 sm:text-xs">
                   This agent is approved and marked for deployment under the{" "}
                   <Link
-                    href="#"
+                    href="/terms"
                     target="_blank"
                     rel="noopener noreferrer"
                     className="font-semibold text-emerald-700 underline underline-offset-2 hover:text-emerald-900 dark:text-emerald-300"
                   >
-                    QUZO Community Program
+                    QUZO Terms & Conditions
                   </Link>
                   .
                 </p>
