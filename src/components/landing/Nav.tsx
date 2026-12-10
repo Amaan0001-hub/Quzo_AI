@@ -40,6 +40,7 @@ const NAV: [string, string, string][] = [
   ["Network", "#workforce", "network"],
   ["Platform", "#workspace", "platform"],
   ["Calculator", "#calculator", "calculator"],
+  ["Blog", "#blog", "blog"],
 ];
 
 export default function Navbar() {
