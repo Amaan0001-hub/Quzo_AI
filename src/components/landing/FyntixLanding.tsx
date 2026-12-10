@@ -40,6 +40,7 @@ import WorkforceExplorer from "./WorkforceExplorer";
 import WorkspacePreview from "./WorkspacePreview";
 import ValueCalculator from "./ValueCalculator";
 import FinalCtaSection from "./FinalCtaSection";
+import BlogSection from "../blog/BlogSection";
 
 
 
@@ -72,6 +73,7 @@ export default function FyntixLanding() {
       <WorkflowSection/>
       <WorkforceExplorer/>
       <WorkspacePreview/>
+      <BlogSection/>
       <ValueCalculator/>
       <FinalCtaSection/>
        <Footer/>
