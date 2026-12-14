@@ -111,7 +111,7 @@ export const QObject = () => {
       }}
       data-testid="hero-q-object"
       role="img"
-      aria-label="The QUZO chrome Q at the centre, with Blockchain, AI Intelligence, Trading and Digital Assets modules streaming data into it"
+      aria-label="The QUZO chrome Q at the centre, with Blockchain, AI Intelligence and Digital Assets modules streaming data into it"
     >
       <div className="absolute inset-0 [perspective:1400px]" aria-hidden="true">
         <div className="q-orbit-3d absolute inset-[6%] rounded-full border border-[#64BDB7]/15">
