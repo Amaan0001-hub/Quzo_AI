@@ -7,7 +7,7 @@ import { blogs } from "@/data/blogs";
 export default function BlogSection() {
 
   return (
-    <section id="blog" className="py-20 px-4 sm:px-6 lg:px-8 bg-[#070910]">
+    <section id="media-kit" className="py-20 px-4 sm:px-6 lg:px-8 bg-[#070910]">
       <div className="max-w-7xl mx-auto">
         {/* Header */}
         <div className="text-center mb-16">

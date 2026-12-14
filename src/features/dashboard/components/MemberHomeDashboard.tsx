@@ -814,7 +814,7 @@ function CoinChart({ children }: { children?: ReactNode }) {
 
   const utilities = [
     { icon: Coins, name: "Trading", text: "Trade QUZO on supported exchanges" },
-    { icon: Bot, name: "AI Services", text: "Access AI-powered trading tools" },
+    { icon: Bot, name: "AI Services", text: "Access AI-powered tools" },
     { icon: Gift, name: "Rewards", text: "Earn QUZO through activities" },
     { icon: ChartNoAxesCombined, name: "Analytics", text: "Track performance metrics" },
   ];
@@ -1272,7 +1272,7 @@ export function MemberHomeDashboard() {
     ? `${window.location.origin}/register?${new URLSearchParams({ RefID: referralId }).toString()}`
     : "";
   const copyLink = async () => {
-    const fullMessage = `🚀 𝐉𝐨𝐢𝐧 Quzo – 𝐄𝐦𝐩𝐨𝐰𝐞𝐫𝐢𝐧𝐠 𝐭𝐡𝐞 𝐅𝐮𝐭𝐮𝐫𝐞 𝐨𝐟 𝐓𝐫𝐚𝐝𝐢𝐧𝐠. Start your trading journey today and explore exciting market opportunities. Sign up using my referral link and unlock exclusive rewards: 👉 ${referralLink}`;
+    const fullMessage = `🚀 𝐉𝐨𝐢𝐧 Quzo – 𝐄𝐦𝐩𝐨𝐰𝐞𝐫𝐢𝐧𝐠 𝐭𝐡𝐞 𝐅𝐮𝐭𝐮𝐫𝐞 𝐨𝐟 AI Technology. Start your journey today and explore exciting opportunities. Sign up using my referral link and unlock exclusive rewards: 👉 ${referralLink}`;
 
     try {
       await navigator.clipboard.writeText(fullMessage);
