@@ -21,7 +21,7 @@ type Utility = {
 const UTIL: Utility[] = [
   { icon: Activity, name: "Network Activity", text: "Potential transaction fees and smart-contract activity." },
   { icon: BrainCircuit, name: "AI Services", text: "Potential utility for supported AI services." },
-  { icon: CandlestickChart, name: "Trading Applications", text: "Eligible trading tools and ecosystem services may support QUZO payments." },
+  { icon: CandlestickChart, name: "AI Economica Applications", text: "Eligible trading tools and ecosystem services may support QUZO payments." },
   { icon: ArrowLeftRight, name: "DeFi Applications", text: "Potential utility in compatible decentralised finance applications." },
   { icon: Code2, name: "Developer Ecosystem", text: "Grants and ecosystem incentive programmes." },
   { icon: Vote, name: "Governance", text: "Potential participation in selected governance processes." },

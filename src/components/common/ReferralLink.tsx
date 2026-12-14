@@ -11,7 +11,7 @@ import { useDashboardSummary } from "@/features/dashboard/hooks/useDashboardSumm
 const ReferralLink = () => {
   const { user } = useAuthStore();
   const { data: dashboardData } = useDashboardSummary();
-  const authLogin = dashboardData?.data?.[0]?.AuthLogin || user?.email || "user123";
+  const authLogin = dashboardData?.data?.[0]?.AuthLogin || user?.email || "";
   const [origin, setOrigin] = useState("");
 
   useEffect(() => {
@@ -25,7 +25,7 @@ const ReferralLink = () => {
   const handleCopyClick = () => {
     if (!referralLink) return;
 
-    const fullMessage = `🚀 𝐉𝐨𝐢𝐧 Quzo – 𝐄𝐦𝐩𝐨𝐰𝐞𝐫𝐢𝐧𝐠 𝐭𝐡𝐞 𝐅𝐮𝐭𝐮𝐫𝐞 𝐨𝐟 AI Technology ��.
+    const fullMessage = `🚀 𝐉𝐨𝐢𝐧 Quzo – 𝐄𝐦𝐩𝐨𝐰𝐞𝐫𝐢𝐧𝐠 𝐭𝐡𝐞 𝐅𝐮𝐭𝐮𝐫𝐞 𝐨𝐟 AI Economica 🚀.
      Start your AI journey today and explore exciting opportunities. Sign up using my referral link and unlock exclusive rewards:
 👉 ${referralLink}`;
     navigator.clipboard
