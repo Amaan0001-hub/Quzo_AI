@@ -1272,7 +1272,7 @@ export function MemberHomeDashboard() {
     ? `${window.location.origin}/register?${new URLSearchParams({ RefID: referralId }).toString()}`
     : "";
   const copyLink = async () => {
-    const fullMessage = `🚀 𝐉𝐨𝐢𝐧 Quzo – 𝐄𝐦𝐩𝐨𝐰𝐞𝐫𝐢𝐧𝐠 𝐭𝐡𝐞 𝐅𝐮𝐭𝐮𝐫𝐞 𝐨𝐟 AI Economica 🚀. Start your journey today and explore exciting opportunities. Sign up using my referral link and unlock exclusive rewards: 👉 ${referralLink}`;
+    const fullMessage = `🚀 𝐉𝐨𝐢𝐧 Quzo – 𝐄𝐦𝐩𝐨𝐰𝐞𝐫𝐢𝐧𝐠 𝐭𝐡𝐞 𝐅𝐮𝐭𝐮𝐫𝐞 𝐨𝐟 AI Economy 🚀. Start your journey today and explore exciting opportunities. Sign up using my referral link and unlock exclusive rewards: 👉 ${referralLink}`;
 
     try {
       await navigator.clipboard.writeText(fullMessage);
