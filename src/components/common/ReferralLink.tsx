@@ -25,7 +25,7 @@ const ReferralLink = () => {
   const handleCopyClick = () => {
     if (!referralLink) return;
 
-    const fullMessage = `🚀 𝐉𝐨𝐢𝐧 Quzo – 𝐄𝐦𝐩𝐨𝐰𝐞𝐫𝐢𝐧𝐠 𝐭𝐡𝐞 𝐅𝐮𝐭𝐮𝐫𝐞 𝐨𝐟 AI Economica 🚀.
+    const fullMessage = `🚀 𝐉𝐨𝐢𝐧 Quzo – 𝐄𝐦𝐩𝐨𝐰𝐞𝐫𝐢𝐧𝐠 𝐭𝐡𝐞 𝐅𝐮𝐭𝐮𝐫𝐞 𝐨𝐟 AI Economy 🚀.
      Start your AI journey today and explore exciting opportunities. Sign up using my referral link and unlock exclusive rewards:
 👉 ${referralLink}`;
     navigator.clipboard

@@ -124,7 +124,7 @@ const actionMethods: Record<string, "GET" | "POST"> = {
   getP2pHistory: "GET",
   sendP2pOtp: "POST",
   transferP2p: "POST",
-  sendWithdrawalOtp: "POST",
+  sendOtpwithdrawalEmail: "POST",
   requestWithdrawal: "POST",
 };
 
@@ -803,6 +803,8 @@ export default function FundDirectorPage() {
   const [withdrawAddress, setWithdrawAddress] = useState("");
   const [withdrawalEmailOtp, setWithdrawalEmailOtp] = useState("");
   const [withdrawalEmailOtpSent, setWithdrawalEmailOtpSent] = useState(false);
+  const [sendingEmailOtp, setSendingEmailOtp] = useState(false);
+  const [submittingWithdrawal, setSubmittingWithdrawal] = useState(false);
   const [twoFactorEnabled, setTwoFactorEnabled] = useState(false);
   const [checkingTwoFactor, setCheckingTwoFactor] = useState(true);
   const [twoFactorCode, setTwoFactorCode] = useState("");
@@ -1586,6 +1588,7 @@ export default function FundDirectorPage() {
       toast.error("Send and enter the 6-digit OTP sent to your email.");
       return;
     }
+    setSubmittingWithdrawal(true);
     try {
       const payload = await runFundDirectorAction("requestWithdrawal", {
         amount,
@@ -1610,14 +1613,40 @@ export default function FundDirectorPage() {
       await Promise.all([loadWalletReport(), loadWithdrawalStatement()]);
     } catch (error) {
       toast.error(error instanceof Error ? error.message : "Withdrawal request failed.");
+    } finally {
+      setSubmittingWithdrawal(false);
     }
   };
 
   const sendTransactionOtp = async () => {
     if (activeTab === "withdrawal") {
-      // Temporarily disabled: await runFundDirectorAction("sendWithdrawalOtp");
-      setWithdrawalEmailOtpSent(true);
-      setWithdrawalEmailOtp("");
+      setSendingEmailOtp(true);
+      try {
+        const response = await fetch("/api/SMTP/sendOtpwithdrawalEmail", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({}),
+        });
+        const payload: unknown = await response.json();
+        if (!response.ok || (isRecord(payload) && payload.success === false)) {
+          throw new Error(
+            isRecord(payload) && typeof payload.message === "string"
+              ? payload.message
+              : "Could not send OTP.",
+          );
+        }
+        toast.success(
+          isRecord(payload) && typeof payload.message === "string"
+            ? payload.message
+            : "Verification code sent.",
+        );
+        setWithdrawalEmailOtpSent(true);
+        setWithdrawalEmailOtp("");
+      } catch (error) {
+        toast.error(error instanceof Error ? error.message : "Could not send OTP.");
+      } finally {
+        setSendingEmailOtp(false);
+      }
       return;
     }
 
@@ -2486,9 +2515,13 @@ export default function FundDirectorPage() {
                           Send and enter the email OTP to confirm your withdrawal request.
                         </p>
                       </div>
-                      <PrimaryButton type="button" onClick={sendTransactionOtp}>
-                        <ShieldCheck className="h-4 w-4" />
-                        {withdrawalEmailOtpSent ? "Email code ready" : "Send email code"}
+                      <PrimaryButton type="button" onClick={sendTransactionOtp} disabled={sendingEmailOtp}>
+                        {sendingEmailOtp ? (
+                          <Loader2 className="h-4 w-4 animate-spin" />
+                        ) : (
+                          <ShieldCheck className="h-4 w-4" />
+                        )}
+                        {sendingEmailOtp ? "Sending..." : withdrawalEmailOtpSent ? "Email code ready" : "Send email code"}
                       </PrimaryButton>
                       {withdrawalEmailOtpSent && (
                         <label className="block space-y-1.5 text-sm font-medium text-slate-700 dark:text-slate-300">
@@ -2516,11 +2549,16 @@ export default function FundDirectorPage() {
                       !twoFactorEnabled ||
                       !twoFactorVerified ||
                       !withdrawalEmailOtpSent ||
-                      withdrawalEmailOtp.length !== 6
+                      withdrawalEmailOtp.length !== 6 ||
+                      submittingWithdrawal
                     }
                   >
-                    <ArrowUpRight className="h-4 w-4" />
-                    Submit withdrawal
+                    {submittingWithdrawal ? (
+                      <Loader2 className="h-4 w-4 animate-spin" />
+                    ) : (
+                      <ArrowUpRight className="h-4 w-4" />
+                    )}
+                    {submittingWithdrawal ? "Submitting..." : "Submit withdrawal"}
                   </PrimaryButton>
 
                   <p className="border-t border-slate-200/70 pt-4 text-center text-xs text-slate-400 dark:border-slate-700/70 dark:text-slate-500">
