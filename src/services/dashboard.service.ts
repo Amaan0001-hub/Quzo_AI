@@ -45,6 +45,10 @@ export interface DashboardData {
   RewardTotal?: number;
   NextRank?: string;
   NextSalary?: number;
+  IsAutoDeposit?: number;
+  IsIncomeTransfer?: number;
+  IsP2P?: number;
+  IsWithdrawal?: number;
 }
 
 export interface DashboardSummary {
