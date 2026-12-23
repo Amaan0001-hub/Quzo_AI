@@ -24,6 +24,7 @@ import { QRCodeSVG } from "qrcode.react";
 import { useQueryClient } from "@tanstack/react-query";
 import { QUERY_KEYS } from "@/lib/constants";
 import Link from "next/link";
+import { useDashboardSummary } from "@/features/dashboard/hooks/useDashboardSummary";
 
 type Status = string;
 type FundDirectorRecord = {
@@ -756,7 +757,22 @@ function PrimaryButton({
     </button>
   );
 }
-
+function ContactAdminMessage({ feature }: { feature: string }) {
+  return (
+    <div className="flex flex-col items-center justify-center rounded-2xl border border-rose-200 bg-rose-50 px-6 py-12 text-center dark:border-rose-800/50 dark:bg-rose-950/20">
+      <div className="mb-4 flex h-14 w-14 items-center justify-center rounded-full bg-rose-100 text-rose-600 dark:bg-rose-900/40 dark:text-rose-300">
+        <XCircle className="h-7 w-7" />
+      </div>
+      <h3 className="text-lg font-bold text-rose-800 dark:text-rose-200">
+        {feature} is Disabled
+      </h3>
+      <p className="mt-2 max-w-md text-sm text-rose-700 dark:text-rose-300">
+        {feature} is currently disabled for your account. Please contact the
+        administrator to enable this feature.
+      </p>
+    </div>
+  );
+}
 export default function FundDirectorPage() {
   const queryClient = useQueryClient();
   const [activeTab, setActiveTab] = useState<TabId>("deposit");
@@ -820,6 +836,16 @@ export default function FundDirectorPage() {
   const [withdrawalHistoryLoading, setWithdrawalHistoryLoading] = useState(false);
   const [withdrawalHistoryError, setWithdrawalHistoryError] = useState("");
   const [walletDataError, setWalletDataError] = useState("");
+  const { data: dashboardSummary, isLoading: isDashboardLoading } =
+    useDashboardSummary();
+
+  // Extract transaction control flags from dashboard summary
+  const dashboardUser = dashboardSummary?.data?.[0];
+
+  const isAutoDepositAllowed = dashboardUser?.IsAutoDeposit === 1;
+  const isIncomeTransferAllowed = dashboardUser?.IsIncomeTransfer === 1;
+  const isP2PAllowed = dashboardUser?.IsP2P === 1;
+  const isWithdrawalAllowed = dashboardUser?.IsWithdrawal === 1;
 
   useEffect(() => {
     const loadProfileWalletAddress = async () => {
@@ -1705,7 +1731,7 @@ export default function FundDirectorPage() {
       setValidatingTwoFactor(false);
     }
   };
-
+  console.log("dashboardSummary===========>", dashboardSummary)
   return (
     <div className="mx-auto w-full space-y-5 pb-8 sm:space-y-6">
       <Surface className="relative overflow-hidden rounded-2xl bg-white/80 shadow-lg backdrop-blur-xl dark:bg-slate-800/80 sm:rounded-3xl">
@@ -1767,117 +1793,122 @@ export default function FundDirectorPage() {
             )}
           {activeTab === "deposit" && (
             <div className="space-y-7">
-              <Surface className="overflow-hidden p-5 sm:p-6 md:p-8">
-                <div className="mb-6 flex flex-col items-start justify-between gap-3 sm:flex-row sm:items-center">
-                  <h2 className="flex items-center gap-3 text-lg font-bold text-slate-800 dark:text-white sm:text-xl">
-                    <span className="h-6 w-1 rounded-full bg-gradient-to-b from-[#1680ff] to-[#7d75ff]" />
-                    Self Deposit
-                  </h2>
-                  <div className="flex items-center gap-2 text-xs text-slate-400 dark:text-slate-500">
-                    <ShieldCheck className="h-4 w-4" />
-                    Secure Deposit
-                  </div>
-                </div>
-
-                {selfDepositLoading ? (
-                  <div className="flex min-h-[24rem] items-center justify-center">
-                    <Loader2 className="h-10 w-10 animate-spin text-[#1680ff]" aria-label="Loading self deposit data" />
-                  </div>
-                ) : (
-                  <div className="grid gap-6 lg:grid-cols-2 lg:gap-10">
-                    <div className="flex flex-col items-center rounded-2xl border border-slate-200 bg-slate-50/70 p-5 dark:border-slate-700 dark:bg-slate-950/40 sm:p-6">
-                      <div className="grid aspect-square w-full max-w-[272px] place-items-center rounded-2xl border border-blue-200 bg-white p-3 shadow-md ring-4 ring-blue-50 dark:border-slate-600 dark:bg-white dark:ring-blue-950/40">
-                        {walletAddress ? (
-                          <QRCodeSVG
-                            value={walletAddress}
-                            size={240}
-                            level="M"
-                            includeMargin
-                            fgColor="#0f172a"
-                            bgColor="#ffffff"
-                            title="BEP20 deposit wallet QR code"
-                            className="h-full w-full"
-                          />
-                        ) : (
-                          <div className="text-center text-slate-500">
-                            <QrCode className="mx-auto mb-2 h-8 w-8" />
-                            <span className="text-xs">
-                              Deposit wallet address is not available yet.
-                            </span>
-                          </div>
-                        )}
-                      </div>
-                      <p className="mt-3 text-center text-sm text-slate-500 dark:text-slate-400">
-                        Scan with your wallet app to deposit using the BEP20 network.
-                      </p>
-
-                      <div className="mt-6 flex w-full flex-col items-center justify-center gap-3 sm:flex-row">
-                        <div className="flex flex-col items-center gap-2">
-                          <div className="min-w-0 flex-none rounded-xl border border-slate-200 bg-white px-3 py-2 dark:border-slate-700 dark:bg-slate-900">
-                            <p className="text-[11px] text-slate-500 dark:text-slate-400">USDT Balance</p>
-                            <p className="mt-0.5 text-sm font-semibold text-slate-900 dark:text-white">
-                              {money(selfBalances.usdt)}
-                            </p>
-                          </div>
-                          <PrimaryButton
-                            type="button"
-                            disabled={isSubmittingSelfDeposit}
-                            onClick={() => void submitSelfDeposit("USDT")}
-                          >
-                            <ArrowDownLeft className="h-4 w-4" />
-                            {isSubmittingSelfDeposit ? "Processing..." : "Deposit USDT"}
-                          </PrimaryButton>
-                        </div>
-                      
-                      </div>
+              {!isAutoDepositAllowed ? (
+                <ContactAdminMessage feature="Auto Deposit" />
+              ) : (
+                <Surface className="overflow-hidden p-5 sm:p-6 md:p-8">
+                  <div className="mb-6 flex flex-col items-start justify-between gap-3 sm:flex-row sm:items-center">
+                    <h2 className="flex items-center gap-3 text-lg font-bold text-slate-800 dark:text-white sm:text-xl">
+                      <span className="h-6 w-1 rounded-full bg-gradient-to-b from-[#1680ff] to-[#7d75ff]" />
+                      Self Deposit
+                    </h2>
+                    <div className="flex items-center gap-2 text-xs text-slate-400 dark:text-slate-500">
+                      <ShieldCheck className="h-4 w-4" />
+                      Secure Deposit
                     </div>
+                  </div>
 
-                    <div className="flex flex-col gap-5">
-                      <div>
-                        <label className="mb-2 block text-xs font-bold uppercase tracking-wide text-slate-700 dark:text-slate-300">
-                          Network
-                        </label>
-                        <div className="rounded-xl border border-slate-200 bg-slate-50 p-3 text-sm font-medium text-slate-700 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200">
-                          Binance Smart Chain (BEP20)
+                  {selfDepositLoading ? (
+                    <div className="flex min-h-[24rem] items-center justify-center">
+                      <Loader2 className="h-10 w-10 animate-spin text-[#1680ff]" aria-label="Loading self deposit data" />
+                    </div>
+                  ) : (
+                    <div className="grid gap-6 lg:grid-cols-2 lg:gap-10">
+                      <div className="flex flex-col items-center rounded-2xl border border-slate-200 bg-slate-50/70 p-5 dark:border-slate-700 dark:bg-slate-950/40 sm:p-6">
+                        <div className="grid aspect-square w-full max-w-[272px] place-items-center rounded-2xl border border-blue-200 bg-white p-3 shadow-md ring-4 ring-blue-50 dark:border-slate-600 dark:bg-white dark:ring-blue-950/40">
+                          {walletAddress ? (
+                            <QRCodeSVG
+                              value={walletAddress}
+                              size={240}
+                              level="M"
+                              includeMargin
+                              fgColor="#0f172a"
+                              bgColor="#ffffff"
+                              title="BEP20 deposit wallet QR code"
+                              className="h-full w-full"
+                            />
+                          ) : (
+                            <div className="text-center text-slate-500">
+                              <QrCode className="mx-auto mb-2 h-8 w-8" />
+                              <span className="text-xs">
+                                Deposit wallet address is not available yet.
+                              </span>
+                            </div>
+                          )}
                         </div>
-                      </div>
-
-                      <div>
-                        <label className="mb-2 block text-xs font-bold uppercase tracking-wide text-slate-700 dark:text-slate-300">
-                          Wallet Address
-                        </label>
-                        <div className="flex items-center gap-2 rounded-xl border border-slate-200 bg-slate-50 p-3 dark:border-slate-700 dark:bg-slate-900">
-                          <code className="min-w-0 flex-1 break-all text-xs text-slate-700 dark:text-slate-300">
-                            {walletAddress || "Wallet address unavailable"}
-                          </code>
-                          <button
-                            type="button"
-                            onClick={copyAddress}
-                            disabled={!walletAddress}
-                            aria-label="Copy wallet address"
-                            className="inline-flex shrink-0 items-center gap-1.5 rounded-lg px-2.5 py-2 text-xs font-semibold text-blue-700 transition hover:bg-blue-100 disabled:cursor-not-allowed disabled:opacity-50 dark:text-cyan-300 dark:hover:bg-cyan-900/30"
-                          >
-                            <Copy className="h-4 w-4" />
-                            Copy
-                          </button>
-                        </div>
-                      </div>
-
-                      <div className="rounded-xl border border-amber-200 bg-amber-50 p-4 dark:border-amber-400/20 dark:bg-amber-400/5">
-                        <p className="font-semibold text-amber-900 dark:text-amber-200">
-                          Important Notes:
+                        <p className="mt-3 text-center text-sm text-slate-500 dark:text-slate-400">
+                          Scan with your wallet app to deposit using the BEP20 network.
                         </p>
-                        <ul className="mt-2 list-inside list-disc space-y-1.5 text-sm text-amber-800 dark:text-amber-100/80">
-                          <li>Only send supported assets to this wallet.</li>
-                          <li>Make sure you are using the correct network: BEP20.</li>
-                          <li>Minimum deposit: 10 USDT equivalent.</li>
-                          <li>Deposit requests remain pending until confirmed.</li>
-                        </ul>
+
+                        <div className="mt-6 flex w-full flex-col items-center justify-center gap-3 sm:flex-row">
+                          <div className="flex flex-col items-center gap-2">
+                            <div className="min-w-0 flex-none rounded-xl border border-slate-200 bg-white px-3 py-2 dark:border-slate-700 dark:bg-slate-900">
+                              <p className="text-[11px] text-slate-500 dark:text-slate-400">USDT Balance</p>
+                              <p className="mt-0.5 text-sm font-semibold text-slate-900 dark:text-white">
+                                {money(selfBalances.usdt)}
+                              </p>
+                            </div>
+                            <PrimaryButton
+                              type="button"
+                              disabled={isSubmittingSelfDeposit}
+                              onClick={() => void submitSelfDeposit("USDT")}
+                            >
+                              <ArrowDownLeft className="h-4 w-4" />
+                              {isSubmittingSelfDeposit ? "Processing..." : "Deposit USDT"}
+                            </PrimaryButton>
+                          </div>
+
+                        </div>
+                      </div>
+
+                      <div className="flex flex-col gap-5">
+                        <div>
+                          <label className="mb-2 block text-xs font-bold uppercase tracking-wide text-slate-700 dark:text-slate-300">
+                            Network
+                          </label>
+                          <div className="rounded-xl border border-slate-200 bg-slate-50 p-3 text-sm font-medium text-slate-700 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200">
+                            Binance Smart Chain (BEP20)
+                          </div>
+                        </div>
+
+                        <div>
+                          <label className="mb-2 block text-xs font-bold uppercase tracking-wide text-slate-700 dark:text-slate-300">
+                            Wallet Address
+                          </label>
+                          <div className="flex items-center gap-2 rounded-xl border border-slate-200 bg-slate-50 p-3 dark:border-slate-700 dark:bg-slate-900">
+                            <code className="min-w-0 flex-1 break-all text-xs text-slate-700 dark:text-slate-300">
+                              {walletAddress || "Wallet address unavailable"}
+                            </code>
+                            <button
+                              type="button"
+                              onClick={copyAddress}
+                              disabled={!walletAddress}
+                              aria-label="Copy wallet address"
+                              className="inline-flex shrink-0 items-center gap-1.5 rounded-lg px-2.5 py-2 text-xs font-semibold text-blue-700 transition hover:bg-blue-100 disabled:cursor-not-allowed disabled:opacity-50 dark:text-cyan-300 dark:hover:bg-cyan-900/30"
+                            >
+                              <Copy className="h-4 w-4" />
+                              Copy
+                            </button>
+                          </div>
+                        </div>
+
+                        <div className="rounded-xl border border-amber-200 bg-amber-50 p-4 dark:border-amber-400/20 dark:bg-amber-400/5">
+                          <p className="font-semibold text-amber-900 dark:text-amber-200">
+                            Important Notes:
+                          </p>
+                          <ul className="mt-2 list-inside list-disc space-y-1.5 text-sm text-amber-800 dark:text-amber-100/80">
+                            <li>Only send supported assets to this wallet.</li>
+                            <li>Make sure you are using the correct network: BEP20.</li>
+                            <li>Minimum deposit: 10 USDT equivalent.</li>
+                            <li>Deposit requests remain pending until confirmed.</li>
+                          </ul>
+                        </div>
                       </div>
                     </div>
-                  </div>
-                )}
-              </Surface>
+                  )}
+                </Surface>
+              )}
+
               {!selfDepositLoading && (
                 <RecordsTable records={records.deposit} title="Fund Deposit Records" />
               )}
@@ -2109,107 +2140,112 @@ export default function FundDirectorPage() {
 
           {activeTab === "income" && (
             <div className="space-y-7">
-              <Surface className="p-5 sm:p-6 md:p-8">
-                <div className="mb-6 flex flex-col items-start justify-between gap-3 sm:flex-row sm:items-center">
-                  <h2 className="flex items-center gap-3 text-lg font-bold text-slate-800 dark:text-white sm:text-xl">
-                    <span className="h-6 w-1 rounded-full bg-gradient-to-b from-[#1680ff] to-[#7d75ff]" />
-                    Transfer To Deposit Wallet
-                  </h2>
-                  {!otpSent && (
-                    <label className="flex w-full items-center gap-3 text-sm font-medium text-slate-700 dark:text-slate-300 sm:w-auto">
-                      <Wallet className="h-5 w-5 shrink-0 text-[#1680ff] dark:text-[#25c6e8]" />
-                      <select
-                        value={incomeWallet}
-                        onChange={(event) =>
-                          setIncomeWallet(event.target.value as "income" | "yield")
-                        }
-                        className="w-full rounded-xl border-2 border-slate-200 bg-white px-4 py-2.5 font-medium outline-none transition focus:border-[#1680ff] focus:ring-4 focus:ring-blue-500/10 dark:border-slate-700 dark:bg-slate-800 dark:text-white sm:w-auto"
-                      >
-                        <option value="income">Working Reward Wallet</option>
-                        <option value="yield">Yield Reward Wallet</option>
-                      </select>
-                    </label>
-                  )}
-                </div>
+              {!isIncomeTransferAllowed ? (
+                <ContactAdminMessage feature="Income Transfer" />
+              ) : (
+                <Surface className="p-5 sm:p-6 md:p-8">
+                  <div className="mb-6 flex flex-col items-start justify-between gap-3 sm:flex-row sm:items-center">
+                    <h2 className="flex items-center gap-3 text-lg font-bold text-slate-800 dark:text-white sm:text-xl">
+                      <span className="h-6 w-1 rounded-full bg-gradient-to-b from-[#1680ff] to-[#7d75ff]" />
+                      Transfer To Deposit Wallet
+                    </h2>
+                    {!otpSent && (
+                      <label className="flex w-full items-center gap-3 text-sm font-medium text-slate-700 dark:text-slate-300 sm:w-auto">
+                        <Wallet className="h-5 w-5 shrink-0 text-[#1680ff] dark:text-[#25c6e8]" />
+                        <select
+                          value={incomeWallet}
+                          onChange={(event) =>
+                            setIncomeWallet(event.target.value as "income" | "yield")
+                          }
+                          className="w-full rounded-xl border-2 border-slate-200 bg-white px-4 py-2.5 font-medium outline-none transition focus:border-[#1680ff] focus:ring-4 focus:ring-blue-500/10 dark:border-slate-700 dark:bg-slate-800 dark:text-white sm:w-auto"
+                        >
+                          <option value="income">Working Reward Wallet</option>
+                          <option value="yield">Yield Reward Wallet</option>
+                        </select>
+                      </label>
+                    )}
+                  </div>
 
-                <div className="info-card-blue-violet">
-                  <p className="text-sm font-semibold text-slate-700 dark:text-slate-300">
-                    {otpSent
-                      ? "Transfer confirmation"
-                      : `${incomeWallet === "income" ? "Working Reward Wallet" : "Trading Reward Wallet"} Balance`}
-                  </p>
-                  <p className="text-sm font-semibold text-slate-700 dark:text-white">
-                    Balance:{" "}
-                    <span className="text-slate-700 dark:text-white bg-gradient-to-r from-[#1680ff] via-[#25c6e8] to-[#7d75ff] bg-clip-text text-transparent">
-                      {money(otpSent ? balances.deposit : balances[incomeWallet === "income" ? "performance" : "yield"])}
-                    </span>
-                  </p>
-                </div>
-                <form onSubmit={submitIncomeTransfer} className="space-y-5">
-                  {!otpSent ? (
-                    <div className="grid items-end gap-4 sm:grid-cols-2">
-                      <TextField
-                        label="Amount"
-                        value={incomeAmount}
-                        onChange={(value) => {
-                          if (/^\d{0,7}(?:\.\d{0,4})?$/.test(value)) setIncomeAmount(value);
-                        }}
-                        placeholder="Enter the amount"
-                        type="number"
-                        min="1"
-                      />
-                      <PrimaryButton
-                        disabled={
-                          !incomeAmount ||
-                          Number(incomeAmount) < 1 ||
-                          Number(incomeAmount) > balances[incomeWallet === "income" ? "performance" : "yield"]
-                        }
-                      >
-                        <ShieldCheck className="h-4 w-4" />
-                        Send OTP
-                      </PrimaryButton>
-                    </div>
-                  ) : (
-                    <>
-                      {/* <div className="rounded-xl border border-emerald-200 bg-emerald-50 p-4 text-sm text-emerald-800 dark:border-emerald-800/50 dark:bg-emerald-900/20 dark:text-emerald-200">
+                  <div className="info-card-blue-violet">
+                    <p className="text-sm font-semibold text-slate-700 dark:text-slate-300">
+                      {otpSent
+                        ? "Transfer confirmation"
+                        : `${incomeWallet === "income" ? "Working Reward Wallet" : "Trading Reward Wallet"} Balance`}
+                    </p>
+                    <p className="text-sm font-semibold text-slate-700 dark:text-white">
+                      Balance:{" "}
+                      <span className="text-slate-700 dark:text-white bg-gradient-to-r from-[#1680ff] via-[#25c6e8] to-[#7d75ff] bg-clip-text text-transparent">
+                        {money(otpSent ? balances.deposit : balances[incomeWallet === "income" ? "performance" : "yield"])}
+                      </span>
+                    </p>
+                  </div>
+                  <form onSubmit={submitIncomeTransfer} className="space-y-5">
+                    {!otpSent ? (
+                      <div className="grid items-end gap-4 sm:grid-cols-2">
+                        <TextField
+                          label="Amount"
+                          value={incomeAmount}
+                          onChange={(value) => {
+                            if (/^\d{0,7}(?:\.\d{0,4})?$/.test(value)) setIncomeAmount(value);
+                          }}
+                          placeholder="Enter the amount"
+                          type="number"
+                          min="1"
+                        />
+                        <PrimaryButton
+                          disabled={
+                            !incomeAmount ||
+                            Number(incomeAmount) < 1 ||
+                            Number(incomeAmount) > balances[incomeWallet === "income" ? "performance" : "yield"]
+                          }
+                        >
+                          <ShieldCheck className="h-4 w-4" />
+                          Send OTP
+                        </PrimaryButton>
+                      </div>
+                    ) : (
+                      <>
+                        {/* <div className="rounded-xl border border-emerald-200 bg-emerald-50 p-4 text-sm text-emerald-800 dark:border-emerald-800/50 dark:bg-emerald-900/20 dark:text-emerald-200">
                         Enter the 6-digit code sent to your registered email to confirm this
                         transfer.
                       </div> */}
-                      <label className="block max-w-md space-y-1.5 text-sm font-semibold text-slate-700 dark:text-slate-300">
-                        Enter OTP <span className="text-rose-500">*</span>
-                        <input
-                          value={otp}
-                          onChange={(event) =>
-                            setOtp(event.target.value.replace(/\D/g, "").slice(0, 6))
-                          }
-                          inputMode="numeric"
-                          autoComplete="one-time-code"
-                          maxLength={6}
-                          placeholder="Enter 6-digit OTP"
-                          required
-                          className="w-full rounded-xl border-2 border-slate-200 bg-white px-4 py-3 text-center text-lg font-semibold tracking-[6px] outline-none transition focus:border-[#1680ff] focus:ring-4 focus:ring-blue-500/10 dark:border-slate-700 dark:bg-slate-800 dark:text-white"
-                        />
-                      </label>
-                      <div className="flex flex-wrap gap-3">
-                        <PrimaryButton disabled={otp.length !== 6}>
-                          <ShieldCheck className="h-4 w-4" />
-                          Confirm Transfer
-                        </PrimaryButton>
-                        <button
-                          type="button"
-                          onClick={() => {
-                            setOtpSent(false);
-                            setOtp("");
-                          }}
-                          className="rounded-xl border border-slate-200 px-5 py-2.5 text-sm font-semibold text-slate-600 transition hover:bg-slate-50 dark:border-slate-700 dark:text-slate-300 dark:hover:bg-slate-800"
-                        >
-                          Back
-                        </button>
-                      </div>
-                    </>
-                  )}
-                </form>
-              </Surface>
+                        <label className="block max-w-md space-y-1.5 text-sm font-semibold text-slate-700 dark:text-slate-300">
+                          Enter OTP <span className="text-rose-500">*</span>
+                          <input
+                            value={otp}
+                            onChange={(event) =>
+                              setOtp(event.target.value.replace(/\D/g, "").slice(0, 6))
+                            }
+                            inputMode="numeric"
+                            autoComplete="one-time-code"
+                            maxLength={6}
+                            placeholder="Enter 6-digit OTP"
+                            required
+                            className="w-full rounded-xl border-2 border-slate-200 bg-white px-4 py-3 text-center text-lg font-semibold tracking-[6px] outline-none transition focus:border-[#1680ff] focus:ring-4 focus:ring-blue-500/10 dark:border-slate-700 dark:bg-slate-800 dark:text-white"
+                          />
+                        </label>
+                        <div className="flex flex-wrap gap-3">
+                          <PrimaryButton disabled={otp.length !== 6}>
+                            <ShieldCheck className="h-4 w-4" />
+                            Confirm Transfer
+                          </PrimaryButton>
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setOtpSent(false);
+                              setOtp("");
+                            }}
+                            className="rounded-xl border border-slate-200 px-5 py-2.5 text-sm font-semibold text-slate-600 transition hover:bg-slate-50 dark:border-slate-700 dark:text-slate-300 dark:hover:bg-slate-800"
+                          >
+                            Back
+                          </button>
+                        </div>
+                      </>
+                    )}
+                  </form>
+                </Surface>
+              )}
+
               <RecordsTable
                 records={records.income}
                 title="Income Transfer History"
@@ -2223,131 +2259,136 @@ export default function FundDirectorPage() {
 
           {activeTab === "p2p" && (
             <div className="space-y-7">
-              <Surface className="p-5 sm:p-6 md:p-8">
-                <div className="mb-6 flex flex-col items-start justify-between gap-3 sm:flex-row sm:items-center">
-                  <h2 className="flex items-center gap-3 text-lg font-bold text-slate-800 dark:text-white sm:text-xl">
-                    <span className="h-6 w-1 rounded-full bg-gradient-to-b from-[#1680ff] to-[#7d75ff]" />
-                    Transfer To Deposit Wallet
-                  </h2>
-                  <div className="badge-blue-violet">
-                    Balance:{" "}
-                    <span className="text-slate-700 dark:text-slate-100 bg-gradient-to-r from-[#1680ff] via-[#25c6e8] to-[#7d75ff] bg-clip-text text-transparent">
-                      {money(balances.deposit)}
-                    </span>
+              {!isP2PAllowed ? (
+                <ContactAdminMessage feature="P2P Transfer" />
+              ) : (
+                <Surface className="p-5 sm:p-6 md:p-8">
+                  <div className="mb-6 flex flex-col items-start justify-between gap-3 sm:flex-row sm:items-center">
+                    <h2 className="flex items-center gap-3 text-lg font-bold text-slate-800 dark:text-white sm:text-xl">
+                      <span className="h-6 w-1 rounded-full bg-gradient-to-b from-[#1680ff] to-[#7d75ff]" />
+                      Transfer To Deposit Wallet
+                    </h2>
+                    <div className="badge-blue-violet">
+                      Balance:{" "}
+                      <span className="text-slate-700 dark:text-slate-100 bg-gradient-to-r from-[#1680ff] via-[#25c6e8] to-[#7d75ff] bg-clip-text text-transparent">
+                        {money(balances.deposit)}
+                      </span>
+                    </div>
                   </div>
-                </div>
 
-                <form onSubmit={submitP2pTransfer} className="space-y-5">
-                  {!p2pOtpSent ? (
-                    <>
-                      <div className="grid gap-4 sm:grid-cols-2">
-                        <label className="block space-y-1.5 text-sm font-semibold text-slate-700 dark:text-slate-300">
-                          Username <span className="text-rose-500">*</span>
-                          <div className="relative">
+                  <form onSubmit={submitP2pTransfer} className="space-y-5">
+                    {!p2pOtpSent ? (
+                      <>
+                        <div className="grid gap-4 sm:grid-cols-2">
+                          <label className="block space-y-1.5 text-sm font-semibold text-slate-700 dark:text-slate-300">
+                            Username <span className="text-rose-500">*</span>
+                            <div className="relative">
+                              <input
+                                value={recipient}
+                                onChange={(event) => {
+                                  setRecipient(event.target.value);
+                                  setP2pOtp("");
+                                  setP2pOtpSent(false);
+                                }}
+                                placeholder="Enter username"
+                                autoComplete="username"
+                                required
+                                className="w-full rounded-xl border-2 border-slate-200 bg-white px-4 py-3 outline-none transition focus:border-[#1680ff] focus:ring-4 focus:ring-blue-500/10 dark:border-slate-700 dark:bg-slate-800 dark:text-white"
+                              />
+                            </div>
+                            {recipientLookupState === "loading" && (
+                              <span className="text-xs text-slate-500">Checking username…</span>
+                            )}
+                            {recipientLookupError && (
+                              <span role="alert" className="text-xs text-rose-600 dark:text-rose-300">
+                                {recipientLookupError}
+                              </span>
+                            )}
+                            {recipientLookupState === "valid" && (
+                              <span className="text-xs text-emerald-600 dark:text-emerald-300">
+                                Username verified
+                              </span>
+                            )}
+                          </label>
+                          <label className="block space-y-1.5 text-sm font-semibold text-slate-700 dark:text-slate-300">
+                            Name
                             <input
-                              value={recipient}
-                              onChange={(event) => {
-                                setRecipient(event.target.value);
-                                setP2pOtp("");
-                                setP2pOtpSent(false);
-                              }}
-                              placeholder="Enter username"
-                              autoComplete="username"
-                              required
-                              className="w-full rounded-xl border-2 border-slate-200 bg-white px-4 py-3 outline-none transition focus:border-[#1680ff] focus:ring-4 focus:ring-blue-500/10 dark:border-slate-700 dark:bg-slate-800 dark:text-white"
+                              value={recipientName}
+                              placeholder="Name will appear after username verification"
+                              readOnly
+                              className="w-full cursor-not-allowed rounded-xl border-2 border-slate-200 bg-slate-100 px-4 py-3 text-slate-500 outline-none dark:border-slate-700 dark:bg-slate-700/50 dark:text-slate-300"
                             />
-                          </div>
-                          {recipientLookupState === "loading" && (
-                            <span className="text-xs text-slate-500">Checking username…</span>
-                          )}
-                          {recipientLookupError && (
-                            <span role="alert" className="text-xs text-rose-600 dark:text-rose-300">
-                              {recipientLookupError}
-                            </span>
-                          )}
-                          {recipientLookupState === "valid" && (
-                            <span className="text-xs text-emerald-600 dark:text-emerald-300">
-                              Username verified
-                            </span>
-                          )}
-                        </label>
-                        <label className="block space-y-1.5 text-sm font-semibold text-slate-700 dark:text-slate-300">
-                          Name
-                          <input
-                            value={recipientName}
-                            placeholder="Name will appear after username verification"
-                            readOnly
-                            className="w-full cursor-not-allowed rounded-xl border-2 border-slate-200 bg-slate-100 px-4 py-3 text-slate-500 outline-none dark:border-slate-700 dark:bg-slate-700/50 dark:text-slate-300"
+                          </label>
+                        </div>
+                        <div className="grid items-end gap-4 md:grid-cols-2">
+                          <TextField
+                            label="Amount (USD)"
+                            value={p2pAmount}
+                            onChange={setP2pAmount}
+                            placeholder="Enter amount"
+                            type="number"
+                            min="1"
                           />
-                        </label>
-                      </div>
-                      <div className="grid items-end gap-4 md:grid-cols-2">
-                        <TextField
-                          label="Amount (USD)"
-                          value={p2pAmount}
-                          onChange={setP2pAmount}
-                          placeholder="Enter amount"
-                          type="number"
-                          min="1"
-                        />
-                        <PrimaryButton
-                          disabled={
-                            recipientLookupState !== "valid" ||
-                            !Number.isFinite(Number(p2pAmount)) ||
-                            Number(p2pAmount) <= 0 ||
-                            Number(p2pAmount) > balances.deposit
-                          }
-                        >
-                          <Send className="h-4 w-4" />
-                          Transfer
-                        </PrimaryButton>
-                      </div>
-                    </>
-                  ) : (
-                    <>
-                      {/* <div className="rounded-xl border border-emerald-200 bg-emerald-50 p-4 text-sm text-emerald-800 dark:border-emerald-800/50 dark:bg-emerald-900/20 dark:text-emerald-200">
+                          <PrimaryButton
+                            disabled={
+                              recipientLookupState !== "valid" ||
+                              !Number.isFinite(Number(p2pAmount)) ||
+                              Number(p2pAmount) <= 0 ||
+                              Number(p2pAmount) > balances.deposit
+                            }
+                          >
+                            <Send className="h-4 w-4" />
+                            Transfer
+                          </PrimaryButton>
+                        </div>
+                      </>
+                    ) : (
+                      <>
+                        {/* <div className="rounded-xl border border-emerald-200 bg-emerald-50 p-4 text-sm text-emerald-800 dark:border-emerald-800/50 dark:bg-emerald-900/20 dark:text-emerald-200">
                         A verification code was sent to your registered email for this transfer to{" "}
                         <span className="font-semibold">{recipientName || recipient}</span>.
                       </div> */}
-                      <label className="block max-w-md space-y-1.5 text-sm font-semibold text-slate-700 dark:text-slate-300">
-                        Enter OTP <span className="text-rose-500">*</span>
-                        <input
-                          value={p2pOtp}
-                          onChange={(event) =>
-                            setP2pOtp(event.target.value.replace(/\D/g, "").slice(0, 6))
-                          }
-                          inputMode="numeric"
-                          autoComplete="one-time-code"
-                          maxLength={6}
-                          placeholder="Enter 6-digit OTP"
-                          required
-                          className="w-full rounded-xl border-2 border-slate-200 bg-white px-4 py-3 text-center text-lg font-semibold tracking-[6px] outline-none transition focus:border-[#1680ff] focus:ring-4 focus:ring-blue-500/10 dark:border-slate-700 dark:bg-slate-800 dark:text-white"
-                        />
-                        <span className="block text-xs font-normal text-slate-500 dark:text-slate-400">
-                          Enter the 6-digit OTP sent to your registered email to confirm this
-                          transfer.
-                        </span>
-                      </label>
-                      <div className="flex flex-wrap gap-3">
-                        <PrimaryButton disabled={p2pOtp.length !== 6}>
-                          <ShieldCheck className="h-4 w-4" />
-                          Confirm Transfer
-                        </PrimaryButton>
-                        <button
-                          type="button"
-                          onClick={() => {
-                            setP2pOtpSent(false);
-                            setP2pOtp("");
-                          }}
-                          className="rounded-xl border border-slate-200 px-5 py-2.5 text-sm font-semibold text-slate-600 transition hover:bg-slate-50 dark:border-slate-700 dark:text-slate-300 dark:hover:bg-slate-800"
-                        >
-                          Back
-                        </button>
-                      </div>
-                    </>
-                  )}
-                </form>
-              </Surface>
+                        <label className="block max-w-md space-y-1.5 text-sm font-semibold text-slate-700 dark:text-slate-300">
+                          Enter OTP <span className="text-rose-500">*</span>
+                          <input
+                            value={p2pOtp}
+                            onChange={(event) =>
+                              setP2pOtp(event.target.value.replace(/\D/g, "").slice(0, 6))
+                            }
+                            inputMode="numeric"
+                            autoComplete="one-time-code"
+                            maxLength={6}
+                            placeholder="Enter 6-digit OTP"
+                            required
+                            className="w-full rounded-xl border-2 border-slate-200 bg-white px-4 py-3 text-center text-lg font-semibold tracking-[6px] outline-none transition focus:border-[#1680ff] focus:ring-4 focus:ring-blue-500/10 dark:border-slate-700 dark:bg-slate-800 dark:text-white"
+                          />
+                          <span className="block text-xs font-normal text-slate-500 dark:text-slate-400">
+                            Enter the 6-digit OTP sent to your registered email to confirm this
+                            transfer.
+                          </span>
+                        </label>
+                        <div className="flex flex-wrap gap-3">
+                          <PrimaryButton disabled={p2pOtp.length !== 6}>
+                            <ShieldCheck className="h-4 w-4" />
+                            Confirm Transfer
+                          </PrimaryButton>
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setP2pOtpSent(false);
+                              setP2pOtp("");
+                            }}
+                            className="rounded-xl border border-slate-200 px-5 py-2.5 text-sm font-semibold text-slate-600 transition hover:bg-slate-50 dark:border-slate-700 dark:text-slate-300 dark:hover:bg-slate-800"
+                          >
+                            Back
+                          </button>
+                        </div>
+                      </>
+                    )}
+                  </form>
+                </Surface>
+              )}
+
               <RecordsTable
                 records={records.p2p}
                 title="P2P Transfer Report"
@@ -2360,214 +2401,219 @@ export default function FundDirectorPage() {
 
           {activeTab === "withdrawal" && (
             <div className="space-y-7">
-              <Surface className="p-5 sm:p-6 md:p-8">
-                <div className="mb-6 flex flex-col items-start justify-between gap-4 sm:flex-row sm:items-center">
-                  <h2 className="flex items-center gap-3 text-lg font-bold text-slate-800 dark:text-white sm:text-xl">
-                    <span className="h-6 w-1 rounded-full bg-gradient-to-b from-[#1680ff] to-[#7d75ff]" />
-                    Withdrawal Request
-                  </h2>
-                  <div className="flex items-center gap-2 text-xs text-slate-400 dark:text-slate-500">
-                    <ShieldCheck className="h-4 w-4" />
-                    Secure Transaction
-                  </div>
-                </div>
-
-                <div className="mb-6 flex flex-col items-start gap-4 rounded-xl border border-green-100/70 bg-gradient-to-r from-green-50/70 to-white/70 p-4 dark:border-green-800/30 dark:from-green-900/10 dark:to-slate-800/10 sm:flex-row sm:items-center sm:justify-between">
-                  <label className="flex w-full items-center gap-3 text-sm font-medium text-slate-700 dark:text-slate-300 sm:w-auto">
-                    <Wallet className="h-5 w-5 shrink-0 text-[#1680ff] dark:text-[#25c6e8]" />
-                    <select
-                      value={withdrawWallet}
-                      onChange={(event) =>
-                        setWithdrawWallet(event.target.value as "performance" | "yield")
-                      }
-                      className="w-full rounded-xl border-2 border-slate-200 bg-white px-4 py-2.5 font-medium outline-none transition focus:border-[#1680ff] focus:ring-4 focus:ring-blue-500/10 dark:border-slate-700 dark:bg-slate-800 dark:text-white sm:w-auto"
-                    >
-                      <option value="performance">Working Reward Wallet</option>
-                      <option value="yield">Yield Reward Wallet</option>
-                    </select>
-                  </label>
-                  <div className="w-full text-sm font-semibold text-slate-700 dark:text-slate-100 sm:w-auto">
-                    Balance:{" "}
-                    <span className="bg-gradient-to-r from-[#1680ff] via-[#25c6e8] to-[#7d75ff] bg-clip-text text-transparent">
-                      {money(balances[withdrawWallet])}
-                    </span>
-                  </div>
-                </div>
-
-                <form onSubmit={submitWithdrawal} className="space-y-5">
-                  <div className="grid gap-4 sm:grid-cols-2">
-                    <TextField
-                      label="Amount (USD)"
-                      value={withdrawAmount}
-                      onChange={setWithdrawAmount}
-                      placeholder="Enter amount"
-                      type="number"
-                      min="5"
-                    />
-                    <label className="block space-y-1.5 text-sm font-medium text-slate-700 dark:text-slate-300">
-                      Wallet Address (BEP20)
-                      <input
-                        value={withdrawAddress}
-                        readOnly
-                        placeholder="Add a BEP20 wallet address in your profile"
-                        className="w-full cursor-not-allowed rounded-xl border-2 border-slate-200 bg-slate-100 px-4 py-3 text-sm font-medium text-slate-600 outline-none dark:border-slate-700 dark:bg-slate-700/50 dark:text-slate-300"
-                      />
-                      {profileWalletAddressError ? (
-                        <span
-                          role="alert"
-                          className="block text-xs text-rose-600 dark:text-rose-300"
-                        >
-                          {profileWalletAddressError}
-                        </span>
-                      ) : !profileWalletAddressLoading && !profileWalletAddress ? (
-                        <span className="block text-xs text-amber-700 dark:text-amber-300">
-                          No BEP20 address is saved.{" "}
-                          <Link
-                            href="/profile"
-                            className="font-semibold underline underline-offset-2 hover:text-blue-800 dark:hover:text-cyan-200"
-                          >
-                            Add one in your profile.
-                          </Link>
-                        </span>
-                      ) : null}
-                    </label>
+              {!isWithdrawalAllowed ? (
+                <ContactAdminMessage feature="Withdrawal" />
+              ) : (
+                <Surface className="p-5 sm:p-6 md:p-8">
+                  <div className="mb-6 flex flex-col items-start justify-between gap-4 sm:flex-row sm:items-center">
+                    <h2 className="flex items-center gap-3 text-lg font-bold text-slate-800 dark:text-white sm:text-xl">
+                      <span className="h-6 w-1 rounded-full bg-gradient-to-b from-[#1680ff] to-[#7d75ff]" />
+                      Withdrawal Request
+                    </h2>
+                    <div className="flex items-center gap-2 text-xs text-slate-400 dark:text-slate-500">
+                      <ShieldCheck className="h-4 w-4" />
+                      Secure Transaction
+                    </div>
                   </div>
 
-                  <div className="space-y-3 rounded-xl border border-slate-200 bg-slate-50/80 p-4 dark:border-slate-700 dark:bg-slate-800/40">
-                    <div className="flex items-start justify-between gap-3">
-                      <div>
-                        <p className="text-[11px] font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">
-                          Two-factor authentication
-                        </p>
-                        <p className="mt-1 text-sm font-medium text-slate-800 dark:text-slate-200">
-                          {checkingTwoFactor
-                            ? "Checking 2FA status…"
-                            : twoFactorVerified
-                              ? "2FA verified"
-                              : twoFactorEnabled
-                                ? "Enter your authenticator code"
-                                : "2FA must be enabled to withdraw"}
-                        </p>
-                      </div>
-                      <span
-                        className={`shrink-0 rounded-full px-2.5 py-1 text-[10px] font-semibold ${twoFactorVerified
-                          ? "bg-emerald-100 text-emerald-700 dark:bg-emerald-900/40 dark:text-emerald-300"
-                          : "bg-amber-100 text-amber-700 dark:bg-amber-900/40 dark:text-amber-300"
-                          }`}
+                  <div className="mb-6 flex flex-col items-start gap-4 rounded-xl border border-green-100/70 bg-gradient-to-r from-green-50/70 to-white/70 p-4 dark:border-green-800/30 dark:from-green-900/10 dark:to-slate-800/10 sm:flex-row sm:items-center sm:justify-between">
+                    <label className="flex w-full items-center gap-3 text-sm font-medium text-slate-700 dark:text-slate-300 sm:w-auto">
+                      <Wallet className="h-5 w-5 shrink-0 text-[#1680ff] dark:text-[#25c6e8]" />
+                      <select
+                        value={withdrawWallet}
+                        onChange={(event) =>
+                          setWithdrawWallet(event.target.value as "performance" | "yield")
+                        }
+                        className="w-full rounded-xl border-2 border-slate-200 bg-white px-4 py-2.5 font-medium outline-none transition focus:border-[#1680ff] focus:ring-4 focus:ring-blue-500/10 dark:border-slate-700 dark:bg-slate-800 dark:text-white sm:w-auto"
                       >
-                        {twoFactorVerified ? "Verified" : "Pending"}
+                        <option value="performance">Working Reward Wallet</option>
+                        <option value="yield">Yield Reward Wallet</option>
+                      </select>
+                    </label>
+                    <div className="w-full text-sm font-semibold text-slate-700 dark:text-slate-100 sm:w-auto">
+                      Balance:{" "}
+                      <span className="bg-gradient-to-r from-[#1680ff] via-[#25c6e8] to-[#7d75ff] bg-clip-text text-transparent">
+                        {money(balances[withdrawWallet])}
                       </span>
                     </div>
-                    {twoFactorEnabled ? (
-                      <>
-                        <input
-                          value={twoFactorCode}
-                          onChange={(event) => {
-                            setTwoFactorCode(event.target.value.replace(/\D/g, "").slice(0, 6));
-                            setTwoFactorVerified(false);
-                            setTwoFactorError("");
-                          }}
-                          inputMode="numeric"
-                          autoComplete="one-time-code"
-                          maxLength={6}
-                          disabled={checkingTwoFactor || validatingTwoFactor || twoFactorVerified}
-                          placeholder="Enter 6-digit authenticator code"
-                          className="w-full rounded-xl border-2 border-slate-200 bg-white px-4 py-3 text-center text-lg font-semibold tracking-[6px] outline-none transition focus:border-[#1680ff] focus:ring-4 focus:ring-blue-500/10 disabled:opacity-70 dark:border-slate-700 dark:bg-slate-800 dark:text-white"
-                        />
-                        {!twoFactorVerified && (
-                          <PrimaryButton
-                            type="button"
-                            onClick={validateWithdrawalTwoFactor}
-                            disabled={
-                              validatingTwoFactor || checkingTwoFactor || twoFactorCode.length !== 6
-                            }
-                          >
-                            <ShieldCheck className="h-4 w-4" />
-                            {validatingTwoFactor ? "Verifying…" : "Verify 2FA"}
-                          </PrimaryButton>
-                        )}
-                      </>
-                    ) : (
-                      <p className="text-sm text-rose-600 dark:text-rose-300">
-                        {twoFactorError ||
-                          "Enable 2FA from your profile before requesting a withdrawal."}
-                      </p>
-                    )}
-                    {twoFactorError && twoFactorEnabled && (
-                      <p role="alert" className="text-sm text-rose-600 dark:text-rose-300">
-                        {twoFactorError}
-                      </p>
-                    )}
-                    {twoFactorVerified && (
-                      <p className="text-sm text-emerald-700 dark:text-emerald-300">
-                        2FA verified successfully. You can continue with the withdrawal.
-                      </p>
-                    )}
                   </div>
 
-                  {twoFactorVerified && (
-                    <div className="space-y-3 rounded-xl border border-slate-200 bg-white p-4 dark:border-slate-700 dark:bg-slate-900/40">
-                      <div>
-                        <p className="text-sm font-semibold text-slate-800 dark:text-slate-200">
-                          Email confirmation
-                        </p>
-                        <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
-                          Send and enter the email OTP to confirm your withdrawal request.
-                        </p>
+                  <form onSubmit={submitWithdrawal} className="space-y-5">
+                    <div className="grid gap-4 sm:grid-cols-2">
+                      <TextField
+                        label="Amount (USD)"
+                        value={withdrawAmount}
+                        onChange={setWithdrawAmount}
+                        placeholder="Enter amount"
+                        type="number"
+                        min="5"
+                      />
+                      <label className="block space-y-1.5 text-sm font-medium text-slate-700 dark:text-slate-300">
+                        Wallet Address (BEP20)
+                        <input
+                          value={withdrawAddress}
+                          readOnly
+                          placeholder="Add a BEP20 wallet address in your profile"
+                          className="w-full cursor-not-allowed rounded-xl border-2 border-slate-200 bg-slate-100 px-4 py-3 text-sm font-medium text-slate-600 outline-none dark:border-slate-700 dark:bg-slate-700/50 dark:text-slate-300"
+                        />
+                        {profileWalletAddressError ? (
+                          <span
+                            role="alert"
+                            className="block text-xs text-rose-600 dark:text-rose-300"
+                          >
+                            {profileWalletAddressError}
+                          </span>
+                        ) : !profileWalletAddressLoading && !profileWalletAddress ? (
+                          <span className="block text-xs text-amber-700 dark:text-amber-300">
+                            No BEP20 address is saved.{" "}
+                            <Link
+                              href="/profile"
+                              className="font-semibold underline underline-offset-2 hover:text-blue-800 dark:hover:text-cyan-200"
+                            >
+                              Add one in your profile.
+                            </Link>
+                          </span>
+                        ) : null}
+                      </label>
+                    </div>
+
+                    <div className="space-y-3 rounded-xl border border-slate-200 bg-slate-50/80 p-4 dark:border-slate-700 dark:bg-slate-800/40">
+                      <div className="flex items-start justify-between gap-3">
+                        <div>
+                          <p className="text-[11px] font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">
+                            Two-factor authentication
+                          </p>
+                          <p className="mt-1 text-sm font-medium text-slate-800 dark:text-slate-200">
+                            {checkingTwoFactor
+                              ? "Checking 2FA status…"
+                              : twoFactorVerified
+                                ? "2FA verified"
+                                : twoFactorEnabled
+                                  ? "Enter your authenticator code"
+                                  : "2FA must be enabled to withdraw"}
+                          </p>
+                        </div>
+                        <span
+                          className={`shrink-0 rounded-full px-2.5 py-1 text-[10px] font-semibold ${twoFactorVerified
+                            ? "bg-emerald-100 text-emerald-700 dark:bg-emerald-900/40 dark:text-emerald-300"
+                            : "bg-amber-100 text-amber-700 dark:bg-amber-900/40 dark:text-amber-300"
+                            }`}
+                        >
+                          {twoFactorVerified ? "Verified" : "Pending"}
+                        </span>
                       </div>
-                      <PrimaryButton type="button" onClick={sendTransactionOtp} disabled={sendingEmailOtp}>
-                        {sendingEmailOtp ? (
-                          <Loader2 className="h-4 w-4 animate-spin" />
-                        ) : (
-                          <ShieldCheck className="h-4 w-4" />
-                        )}
-                        {sendingEmailOtp ? "Sending..." : withdrawalEmailOtpSent ? "Email code ready" : "Send email code"}
-                      </PrimaryButton>
-                      {withdrawalEmailOtpSent && (
-                        <label className="block space-y-1.5 text-sm font-medium text-slate-700 dark:text-slate-300">
-                          Email verification code
+                      {twoFactorEnabled ? (
+                        <>
                           <input
-                            value={withdrawalEmailOtp}
-                            onChange={(event) =>
-                              setWithdrawalEmailOtp(event.target.value.replace(/\D/g, "").slice(0, 6))
-                            }
+                            value={twoFactorCode}
+                            onChange={(event) => {
+                              setTwoFactorCode(event.target.value.replace(/\D/g, "").slice(0, 6));
+                              setTwoFactorVerified(false);
+                              setTwoFactorError("");
+                            }}
                             inputMode="numeric"
                             autoComplete="one-time-code"
                             maxLength={6}
-                            placeholder="Enter 6-digit email code"
-                            className="w-full rounded-xl border-2 border-slate-200 bg-white px-4 py-3 text-center text-lg font-semibold tracking-[6px] outline-none transition focus:border-[#1680ff] focus:ring-4 focus:ring-blue-500/10 dark:border-slate-700 dark:bg-slate-800 dark:text-white"
+                            disabled={checkingTwoFactor || validatingTwoFactor || twoFactorVerified}
+                            placeholder="Enter 6-digit authenticator code"
+                            className="w-full rounded-xl border-2 border-slate-200 bg-white px-4 py-3 text-center text-lg font-semibold tracking-[6px] outline-none transition focus:border-[#1680ff] focus:ring-4 focus:ring-blue-500/10 disabled:opacity-70 dark:border-slate-700 dark:bg-slate-800 dark:text-white"
                           />
-                        </label>
+                          {!twoFactorVerified && (
+                            <PrimaryButton
+                              type="button"
+                              onClick={validateWithdrawalTwoFactor}
+                              disabled={
+                                validatingTwoFactor || checkingTwoFactor || twoFactorCode.length !== 6
+                              }
+                            >
+                              <ShieldCheck className="h-4 w-4" />
+                              {validatingTwoFactor ? "Verifying…" : "Verify 2FA"}
+                            </PrimaryButton>
+                          )}
+                        </>
+                      ) : (
+                        <p className="text-sm text-rose-600 dark:text-rose-300">
+                          {twoFactorError ||
+                            "Enable 2FA from your profile before requesting a withdrawal."}
+                        </p>
+                      )}
+                      {twoFactorError && twoFactorEnabled && (
+                        <p role="alert" className="text-sm text-rose-600 dark:text-rose-300">
+                          {twoFactorError}
+                        </p>
+                      )}
+                      {twoFactorVerified && (
+                        <p className="text-sm text-emerald-700 dark:text-emerald-300">
+                          2FA verified successfully. You can continue with the withdrawal.
+                        </p>
                       )}
                     </div>
-                  )}
 
-                  <PrimaryButton
-                    disabled={
-                      checkingTwoFactor ||
-                      validatingTwoFactor ||
-                      !twoFactorEnabled ||
-                      !twoFactorVerified ||
-                      !withdrawalEmailOtpSent ||
-                      withdrawalEmailOtp.length !== 6 ||
-                      submittingWithdrawal
-                    }
-                  >
-                    {submittingWithdrawal ? (
-                      <Loader2 className="h-4 w-4 animate-spin" />
-                    ) : (
-                      <ArrowUpRight className="h-4 w-4" />
+                    {twoFactorVerified && (
+                      <div className="space-y-3 rounded-xl border border-slate-200 bg-white p-4 dark:border-slate-700 dark:bg-slate-900/40">
+                        <div>
+                          <p className="text-sm font-semibold text-slate-800 dark:text-slate-200">
+                            Email confirmation
+                          </p>
+                          <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
+                            Send and enter the email OTP to confirm your withdrawal request.
+                          </p>
+                        </div>
+                        <PrimaryButton type="button" onClick={sendTransactionOtp} disabled={sendingEmailOtp}>
+                          {sendingEmailOtp ? (
+                            <Loader2 className="h-4 w-4 animate-spin" />
+                          ) : (
+                            <ShieldCheck className="h-4 w-4" />
+                          )}
+                          {sendingEmailOtp ? "Sending..." : withdrawalEmailOtpSent ? "Email code ready" : "Send email code"}
+                        </PrimaryButton>
+                        {withdrawalEmailOtpSent && (
+                          <label className="block space-y-1.5 text-sm font-medium text-slate-700 dark:text-slate-300">
+                            Email verification code
+                            <input
+                              value={withdrawalEmailOtp}
+                              onChange={(event) =>
+                                setWithdrawalEmailOtp(event.target.value.replace(/\D/g, "").slice(0, 6))
+                              }
+                              inputMode="numeric"
+                              autoComplete="one-time-code"
+                              maxLength={6}
+                              placeholder="Enter 6-digit email code"
+                              className="w-full rounded-xl border-2 border-slate-200 bg-white px-4 py-3 text-center text-lg font-semibold tracking-[6px] outline-none transition focus:border-[#1680ff] focus:ring-4 focus:ring-blue-500/10 dark:border-slate-700 dark:bg-slate-800 dark:text-white"
+                            />
+                          </label>
+                        )}
+                      </div>
                     )}
-                    {submittingWithdrawal ? "Submitting..." : "Submit withdrawal"}
-                  </PrimaryButton>
 
-                  <p className="border-t border-slate-200/70 pt-4 text-center text-xs text-slate-400 dark:border-slate-700/70 dark:text-slate-500">
-                    <ShieldCheck className="mr-2 inline h-3.5 w-3.5" />
-                    Withdrawal requests are submitted for review and may take 24–48 hours to
-                    process.
-                  </p>
-                </form>
-              </Surface>
+                    <PrimaryButton
+                      disabled={
+                        checkingTwoFactor ||
+                        validatingTwoFactor ||
+                        !twoFactorEnabled ||
+                        !twoFactorVerified ||
+                        !withdrawalEmailOtpSent ||
+                        withdrawalEmailOtp.length !== 6 ||
+                        submittingWithdrawal
+                      }
+                    >
+                      {submittingWithdrawal ? (
+                        <Loader2 className="h-4 w-4 animate-spin" />
+                      ) : (
+                        <ArrowUpRight className="h-4 w-4" />
+                      )}
+                      {submittingWithdrawal ? "Submitting..." : "Submit withdrawal"}
+                    </PrimaryButton>
+
+                    <p className="border-t border-slate-200/70 pt-4 text-center text-xs text-slate-400 dark:border-slate-700/70 dark:text-slate-500">
+                      <ShieldCheck className="mr-2 inline h-3.5 w-3.5" />
+                      Withdrawal requests are submitted for review and may take 24–48 hours to
+                      process.
+                    </p>
+                  </form>
+                </Surface>
+              )}
+
               <RecordsTable
                 records={records.withdrawal}
                 title="Withdrawal History"
